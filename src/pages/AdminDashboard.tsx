@@ -19,6 +19,7 @@ import {
   getAdminStats,
   getAdminSettings,
   updateAdminSettings,
+  testAdminAiKey,
 } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -120,6 +121,24 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       showToast(err?.response?.data?.error || err?.message || "AI sozlamalarini saqlashda xatolik.");
     } finally {
       setSavingAi(false);
+    }
+  }
+
+  const [testingAi, setTestingAi] = useState(false);
+
+  async function handleTestAi() {
+    setTestingAi(true);
+    try {
+      const res = await testAdminAiKey(secret);
+      if (res.ok) {
+        showToast(`🟢 AI Ulanish muvaffaqiyatli! (${res.model || 'OK'})`);
+      } else {
+        showToast(`🔴 ${res.error || 'AI ulanishida xatolik'}`);
+      }
+    } catch (err: any) {
+      showToast(`🔴 ${err?.response?.data?.error || err?.message || 'AI testida xatolik'}`);
+    } finally {
+      setTestingAi(false);
     }
   }
 
@@ -474,9 +493,14 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 </CardDescription>
               </div>
             </div>
-            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold" disabled={savingAi} onClick={saveAiSettings}>
-              {savingAi ? 'Saqlanmoqda...' : 'AI Sozlamalarini Saqlash'}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" className="border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 font-bold" disabled={testingAi} onClick={handleTestAi}>
+                {testingAi ? 'Tekshirilmoqda...' : '🧪 Ulanishni Sinash'}
+              </Button>
+              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold" disabled={savingAi} onClick={saveAiSettings}>
+                {savingAi ? 'Saqlanmoqda...' : 'AI Sozlamalarini Saqlash'}
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
