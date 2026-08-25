@@ -13,4 +13,19 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-icons': ['lucide-react'],
+          'vendor-editor': ['react-quill-new'],
+          'vendor-utils': ['axios', 'zustand', '@tanstack/react-query'],
+        },
+      },
+    },
+  },
 });

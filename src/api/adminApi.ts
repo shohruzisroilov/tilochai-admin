@@ -71,17 +71,17 @@ export const getAdminReviews = (secret: string, page = 1, limit = 10) =>
     .get(`${BASE_URL}/admin/reviews?page=${page}&limit=${limit}`, { headers: headers(secret) })
     .then((r) => r.data);
 
-export const approveAdminReview = (secret: string, reviewId: number) =>
+export const approveAdminReview = (secret: string, reviewId: string | number) =>
   axios
     .post(`${BASE_URL}/admin/reviews/${reviewId}/approve`, {}, { headers: headers(secret) })
     .then((r) => r.data);
 
-export const rejectAdminReview = (secret: string, reviewId: number) =>
+export const rejectAdminReview = (secret: string, reviewId: string | number) =>
   axios
     .post(`${BASE_URL}/admin/reviews/${reviewId}/reject`, {}, { headers: headers(secret) })
     .then((r) => r.data);
 
-export const deleteAdminReview = (secret: string, reviewId: number) =>
+export const deleteAdminReview = (secret: string, reviewId: string | number) =>
   axios
     .delete(`${BASE_URL}/admin/reviews/${reviewId}`, { headers: headers(secret) })
     .then((r) => r.data);
@@ -94,7 +94,7 @@ export const getAdminReports = (secret: string, page = 1, limit = 10, status = '
     )
     .then((r) => r.data);
 
-export const dismissAdminReport = (secret: string, reportId: number) =>
+export const dismissAdminReport = (secret: string, reportId: string | number) =>
   axios
     .post(`${BASE_URL}/admin/reports/${reportId}/dismiss`, {}, { headers: headers(secret) })
     .then((r) => r.data);
