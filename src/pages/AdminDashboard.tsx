@@ -249,75 +249,87 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       {/* Stats Cards Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Users */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-primary/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Jami a'zolar</CardTitle>
-            <Users className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Jami a'zolar</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+              <Users className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalUsers}</div>
+            <div className="text-2xl font-black tracking-tight">{stats.totalUsers}</div>
           </CardContent>
         </Card>
 
         {/* Online Users */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-emerald-500/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Hozir online</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Hozir online</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-400">{stats.onlineUsers}</div>
+            <div className="text-2xl font-black tracking-tight text-emerald-400">{stats.onlineUsers}</div>
           </CardContent>
         </Card>
 
         {/* Premium Users */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-amber-500/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Premium a'zolar</CardTitle>
-            <Rocket className="h-4 w-4 text-amber-400" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Premium a'zolar</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+              <Rocket className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-400">{stats.premiumUsers}</div>
+            <div className="text-2xl font-black tracking-tight text-amber-400">{stats.premiumUsers}</div>
           </CardContent>
         </Card>
 
         {/* Total Sessions */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-purple-500/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Jami suhbatlar</CardTitle>
-            <MessageSquare className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Jami suhbatlar</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+              <MessageSquare className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-primary">{stats.totalSessions}</div>
+            <div className="text-2xl font-black tracking-tight text-purple-400">{stats.totalSessions}</div>
           </CardContent>
         </Card>
 
         {/* Open Reports */}
         <Card
-          className={`bg-card/80 border-border cursor-pointer transition-all hover:border-destructive ${
-            stats.openReports > 0 ? 'border-destructive/50' : ''
+          className={`bg-card/90 border-border cursor-pointer transition-all hover:shadow-md ${
+            stats.openReports > 0 ? 'border-destructive/60 bg-destructive/5' : 'hover:border-destructive/40'
           }`}
           onClick={() => navigate('/reports')}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Ochiq shikoyatlar</CardTitle>
-            <AlertTriangle className={`h-4 w-4 ${stats.openReports > 0 ? 'text-destructive' : 'text-muted-foreground'}`} />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Ochiq shikoyatlar</CardTitle>
+            <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${stats.openReports > 0 ? 'bg-destructive/20 text-destructive' : 'bg-muted text-muted-foreground'}`}>
+              <AlertTriangle className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${stats.openReports > 0 ? 'text-destructive' : ''}`}>
+            <div className={`text-2xl font-black tracking-tight ${stats.openReports > 0 ? 'text-destructive' : ''}`}>
               {stats.openReports}
             </div>
           </CardContent>
         </Card>
 
         {/* Blocked Users */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-rose-500/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Botni bloklaganlar</CardTitle>
-            <UserX className="h-4 w-4 text-destructive" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Botni bloklaganlar</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400">
+              <UserX className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">{stats.blockedUsers}</div>
+            <div className="text-2xl font-black tracking-tight text-rose-400">{stats.blockedUsers}</div>
             {stats.totalUsers > 0 && (
               <p className="text-xs text-muted-foreground mt-1">
                 bazaning <span className="font-semibold text-foreground">{Math.round((stats.blockedUsers / stats.totalUsers) * 100)}%</span> (maqsad: &lt;15%)
@@ -327,13 +339,15 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
 
         {/* Daily Free Limit */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-amber-500/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Kunlik bepul limit</CardTitle>
-            <Clock className="h-4 w-4 text-amber-400" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Kunlik bepul limit</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+              <Clock className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="text-2xl font-bold text-amber-400">
+            <div className="text-2xl font-black tracking-tight text-amber-400">
               {freeMinutes === 0 ? 'Cheksiz' : `${freeMinutes} min`}
             </div>
             <div className="flex items-center gap-2">
@@ -353,13 +367,15 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
 
         {/* Telegram Stars Total */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-yellow-500/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Stars — jami</CardTitle>
-            <Star className="h-4 w-4 text-amber-400" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Stars — jami</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-500/10 text-yellow-400">
+              <Star className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-400">
+            <div className="text-2xl font-black tracking-tight text-yellow-400">
               ⭐ {stats.starsTotal ?? 0}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -369,13 +385,15 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
 
         {/* Prime time */}
-        <Card className="bg-card/80 border-border">
+        <Card className="bg-card/90 border-border hover:border-primary/40 transition-all shadow-sm hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Prime time voborish vaqti</CardTitle>
-            <Clock className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Prime time voborish vaqti</CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Clock className="h-4 w-4" />
+            </div>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-black tracking-tight">
               {String(primeHour).padStart(2, '0')}:00
             </div>
             <div className="flex items-center gap-2">

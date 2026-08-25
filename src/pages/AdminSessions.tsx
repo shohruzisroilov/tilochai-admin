@@ -108,7 +108,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
                     : 0;
 
                 return (
-                  <TableRow key={sess.id}>
+                  <TableRow key={sess.id} className="hover:bg-accent/40 transition-colors">
                     <TableCell className="font-medium text-xs text-muted-foreground">
                       {(page - 1) * pageSize + idx + 1}
                     </TableCell>

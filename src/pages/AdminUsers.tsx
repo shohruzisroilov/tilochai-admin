@@ -193,38 +193,38 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
               </TableRow>
             ) : (
               users.map((user, idx) => (
-                <TableRow key={user.id || user.telegram_id}>
+                <TableRow key={user.id || user.telegram_id} className="hover:bg-accent/40 transition-colors">
                   <TableCell className="font-medium text-xs text-muted-foreground">
                     {(page - 1) * pageSize + idx + 1}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">
+                      <div className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0">
                         {user.display_name?.[0]?.toUpperCase() || 'U'}
                       </div>
-                      <div>
-                        <div className="font-semibold text-sm leading-tight text-foreground">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm leading-tight text-foreground truncate">
                           {user.display_name}
                         </div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-xs text-muted-foreground truncate">
                           {user.username ? `@${user.username}` : 'No username'}
                         </div>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono text-muted-foreground">
+                    <code className="text-xs bg-muted/60 px-2 py-0.5 rounded font-mono text-muted-foreground border border-border/50">
                       {user.telegram_id}
                     </code>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {user.is_online ? (
-                        <Badge variant="success">Online</Badge>
+                        <Badge variant="success" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">Online</Badge>
                       ) : (
                         <Badge variant="outline">Offline</Badge>
                       )}
-                      {user.is_premium && <Badge variant="warning">Premium</Badge>}
+                      {user.is_premium && <Badge variant="warning" className="bg-amber-500/10 text-amber-400 border-amber-500/20">Premium</Badge>}
                       {user.is_banned && <Badge variant="destructive">Banned</Badge>}
                     </div>
                   </TableCell>
