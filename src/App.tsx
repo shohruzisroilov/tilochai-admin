@@ -14,6 +14,8 @@ import {
   AlertTriangle,
   ChevronDown,
   UserCheck,
+  Activity,
+  ShieldCheck,
 } from 'lucide-react';
 import { getAdminStats } from './api/adminApi';
 
@@ -37,11 +39,11 @@ const queryClient = new QueryClient({
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/', icon: BarChart3 },
-  { key: 'users', label: 'Users', path: '/users', icon: Users },
-  { key: 'sessions', label: 'Sessions', path: '/sessions', icon: MessageSquare },
-  { key: 'broadcast', label: 'Broadcast', path: '/broadcast', icon: Send },
-  { key: 'reviews', label: 'Reviews', path: '/reviews', icon: Star },
-  { key: 'reports', label: 'Reports', path: '/reports', icon: AlertTriangle },
+  { key: 'users', label: 'Foydalanuvchilar', path: '/users', icon: Users },
+  { key: 'sessions', label: 'Suhbatlar Logi', path: '/sessions', icon: MessageSquare },
+  { key: 'broadcast', label: 'Broadcast E\'lon', path: '/broadcast', icon: Send },
+  { key: 'reviews', label: 'Sharhlar', path: '/reviews', icon: Star },
+  { key: 'reports', label: 'Shikoyatlar', path: '/reports', icon: AlertTriangle },
 ];
 
 function getTabKeyFromPath(pathname: string): string {
@@ -71,6 +73,7 @@ function AdminInner() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [profileDropdown, setProfileDropdown] = useState(false);
+  const [openReportsCount, setOpenReportsCount] = useState<number>(0);
 
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
@@ -86,8 +89,11 @@ function AdminInner() {
   async function verifySecret(sec: string) {
     setVerifying(true);
     try {
-      await getAdminStats(sec);
+      const res = await getAdminStats(sec);
       setIsLoggedIn(true);
+      if (res?.stats?.openReports !== undefined) {
+        setOpenReportsCount(res.stats.openReports);
+      }
     } catch (err) {
       console.error('Admin secret verification failed:', err);
       setIsLoggedIn(false);
@@ -102,23 +108,26 @@ function AdminInner() {
     const { username, password } = values;
     setLoginError('');
     if (username.trim().toLowerCase() !== 'admin') {
-      setLoginError('Invalid admin username. Use "admin"');
+      setLoginError('Kiritilgan username noto\'g\'ri ("admin" ishlating)');
       return;
     }
 
     const cleanPass = password.trim();
     setLoginLoading(true);
     try {
-      await getAdminStats(cleanPass);
+      const res = await getAdminStats(cleanPass);
       setSecret(cleanPass);
       setIsLoggedIn(true);
+      if (res?.stats?.openReports !== undefined) {
+        setOpenReportsCount(res.stats.openReports);
+      }
       localStorage.setItem('admin_secret', cleanPass);
     } catch (err: any) {
       console.error('Login error:', err);
       if (err.response?.status === 401) {
-        setLoginError('Incorrect Admin Secret Key.');
+        setLoginError('Admin Secret Key noto\'g\'ri.');
       } else {
-        setLoginError('Server offline or network error.');
+        setLoginError('Server javob bermadi yoki tarmoqda xatolik.');
       }
     } finally {
       setLoginLoading(false);
@@ -136,8 +145,8 @@ function AdminInner() {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-medium text-muted-foreground">Verifying credentials...</span>
+          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-lg shadow-primary/20" />
+          <span className="text-sm font-medium text-muted-foreground">Admin panel yuklanmoqda...</span>
         </div>
       </div>
     );
@@ -156,33 +165,38 @@ function AdminInner() {
   const activeNavItem = NAV_ITEMS.find((item) => item.key === activeTab);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
+    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground selection:bg-primary/30">
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border/60 bg-card/90 backdrop-blur-xl transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Sidebar Header */}
-        <div className="flex h-16 items-center justify-between border-b border-border px-6">
+        <div className="flex h-16 items-center justify-between border-b border-border/50 px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-blue-600/10 border border-primary/30 text-primary shadow-sm shadow-primary/20">
               <Rocket className="h-5 w-5" />
             </div>
-            <span className="font-bold tracking-tight text-lg text-foreground">
-              Suhbatdosh Admin
-            </span>
+            <div>
+              <span className="font-extrabold tracking-tight text-base text-foreground bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">
+                Suhbatdosh
+              </span>
+              <span className="ml-1.5 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary border border-primary/30 uppercase">
+                Admin
+              </span>
+            </div>
           </div>
           <button
-            className="lg:hidden text-muted-foreground hover:text-foreground"
+            className="lg:hidden text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-accent"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="h-5 w-5" />
@@ -190,10 +204,14 @@ function AdminInner() {
         </div>
 
         {/* Sidebar Navigation */}
-        <nav className="flex-1 space-y-1.5 p-4 overflow-y-auto">
+        <nav className="flex-1 space-y-1.5 p-3.5 overflow-y-auto">
+          <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+            Boshqaruv Menyusi
+          </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.key;
+            const isReports = item.key === 'reports';
             return (
               <button
                 key={item.key}
@@ -201,24 +219,35 @@ function AdminInner() {
                   navigate(item.path);
                   setSidebarOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all ${
+                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold'
+                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
+                <div className="flex items-center gap-3">
+                  <Icon className={`h-4 w-4 ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
+                  <span>{item.label}</span>
+                </div>
+                {isReports && openReportsCount > 0 && (
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+                    isActive
+                      ? 'bg-destructive text-destructive-foreground'
+                      : 'bg-destructive/20 text-destructive border border-destructive/30'
+                  }`}>
+                    {openReportsCount}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="border-t border-border p-4">
+        <div className="border-t border-border/50 p-3.5">
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/15 transition-all"
           >
             <LogOut className="h-4 w-4" />
             <span>Chiqish (Logout)</span>
@@ -229,55 +258,69 @@ function AdminInner() {
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
+        <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/80 backdrop-blur-lg px-6">
           <div className="flex items-center gap-4">
             <button
-              className="lg:hidden text-muted-foreground hover:text-foreground p-1"
+              className="lg:hidden text-muted-foreground hover:text-foreground p-1.5 rounded-lg border border-border bg-background"
               onClick={() => setSidebarOpen(true)}
             >
-              <Menu className="h-6 w-6" />
+              <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              {activeNavItem?.label || 'Dashboard'}
-            </h1>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-foreground">
+                {activeNavItem?.label || 'Dashboard'}
+              </h1>
+            </div>
           </div>
 
-          {/* User Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setProfileDropdown(!profileDropdown)}
-              className="flex items-center gap-2.5 rounded-lg border border-border bg-background/50 px-3 py-1.5 text-sm font-medium hover:bg-accent transition-colors"
-            >
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/20 text-primary">
-                <UserCheck className="h-4 w-4" />
-              </div>
-              <span className="hidden sm:inline-block">Admin</span>
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-            </button>
+          {/* System Status & User Dropdown */}
+          <div className="flex items-center gap-3">
+            {/* Status Pill */}
+            <div className="hidden md:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>Tizim Faol</span>
+            </div>
 
-            {profileDropdown && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setProfileDropdown(false)} />
-                <div className="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl animate-in fade-in-0 zoom-in-95">
-                  <div className="px-3 py-2 border-b border-border mb-1">
-                    <p className="text-sm font-semibold text-foreground">Administrator</p>
-                    <p className="text-xs text-muted-foreground">Role: Super Admin</p>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span>Chiqish</span>
-                  </button>
+            {/* Profile Menu */}
+            <div className="relative">
+              <button
+                onClick={() => setProfileDropdown(!profileDropdown)}
+                className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-card px-3 py-1.5 text-sm font-medium hover:border-primary/40 transition-all shadow-sm"
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20 text-primary border border-primary/30 font-bold text-xs">
+                  <ShieldCheck className="h-4 w-4" />
                 </div>
-              </>
-            )}
+                <span className="hidden sm:inline-block font-semibold">Admin</span>
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+              </button>
+
+              {profileDropdown && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setProfileDropdown(false)} />
+                  <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border/80 bg-card p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95">
+                    <div className="px-3 py-2 border-b border-border/60 mb-1">
+                      <p className="text-xs font-bold text-foreground">Administrator</p>
+                      <p className="text-[11px] text-muted-foreground">Suhbatdosh Dashboard</p>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 transition-colors"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Chiqish</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
 
         {/* Page Content Container */}
-        <main className="flex-1 overflow-y-auto p-6 bg-background">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
           <Routes>
             <Route index element={<AdminDashboard secret={secret} />} />
             <Route path="users" element={<AdminUsers secret={secret} />} />

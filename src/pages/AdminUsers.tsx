@@ -13,6 +13,9 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
+  Copy,
+  Check,
+  Sparkles,
 } from 'lucide-react';
 import {
   getAdminUsers,
@@ -28,7 +31,7 @@ import { Badge } from '../components/ui/badge';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
 
 const premiumSchema = z.object({
-  months: z.number().min(1, 'At least 1 month').max(12, 'Maximum 12 months'),
+  months: z.number().min(1, 'Kamida 1 oy').max(12, 'Maksimum 12 oy'),
 });
 
 type PremiumFormData = z.infer<typeof premiumSchema>;
@@ -47,6 +50,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
 
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [copiedId, setCopiedId] = useState<string | number | null>(null);
 
   const [premiumModalVisible, setPremiumModalVisible] = useState(false);
   const [selectedUserForPremium, setSelectedUserForPremium] = useState<any>(null);
@@ -70,7 +74,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     setLoading(true);
     try {
       const res = await getAdminUsers(secret, q, p, ps);
-      setUsers(res.users);
+      setUsers(res.users || []);
       setTotal(res.total || 0);
     } catch {
       showToast('Foydalanuvchilarni yuklashda xatolik yuz berdi.');
@@ -83,6 +87,12 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     e.preventDefault();
     setSearchQuery(searchInput.trim());
     setPage(1);
+  }
+
+  function copyToClipboard(id: string | number) {
+    navigator.clipboard.writeText(String(id));
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   }
 
   async function handleGrantPremiumSubmit(data: PremiumFormData) {
@@ -135,12 +145,13 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   return (
     <div className="space-y-4">
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium shadow-lg animate-in slide-in-from-top-2">
-          {toastMessage}
+        <div className="fixed top-20 right-6 z-50 rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold shadow-2xl animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
+          <Sparkles className="h-4 w-4" />
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header controls */}
+      {/* Header Controls */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full sm:max-w-md">
           <div className="relative flex-1">
@@ -149,10 +160,10 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
               placeholder="Ism, username yoki Telegram ID..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-9"
+              className="pl-9 bg-card/60"
             />
           </div>
-          <Button type="submit" variant="default" size="sm">
+          <Button type="submit" variant="default" size="sm" className="font-semibold shadow-sm">
             Qidirish
           </Button>
         </form>
@@ -163,32 +174,32 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
         </Button>
       </div>
 
-      {/* Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      {/* Table Card Container */}
+      <div className="rounded-2xl border border-border/80 bg-card/90 backdrop-blur-md overflow-hidden shadow-xl">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead className="w-12">№</TableHead>
-              <TableHead>Foydalanuvchi</TableHead>
-              <TableHead>Telegram ID</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Bugungi vaqt</TableHead>
-              <TableHead>Premium tugashi</TableHead>
-              <TableHead className="text-right">Amallar</TableHead>
+              <TableHead className="w-12 font-bold">№</TableHead>
+              <TableHead className="font-bold">Foydalanuvchi</TableHead>
+              <TableHead className="font-bold">Telegram ID</TableHead>
+              <TableHead className="font-bold">Holati / Status</TableHead>
+              <TableHead className="font-bold">Bugungi Vaqt</TableHead>
+              <TableHead className="font-bold">Premium Tugashi</TableHead>
+              <TableHead className="text-right font-bold">Amallar</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
-                  Yuklanmoqda...
+                <TableCell colSpan={7} className="h-36 text-center text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
+                  <span>Foydalanuvchilar ro'yxati yuklanmoqda...</span>
                 </TableCell>
               </TableRow>
             ) : users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                  Foydalanuvchi topilmadi
+                <TableCell colSpan={7} className="h-28 text-center text-muted-foreground">
+                  Foydalanuvchilar topilmadi
                 </TableCell>
               </TableRow>
             ) : (
@@ -198,37 +209,62 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                     {(page - 1) * pageSize + idx + 1}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary/30 to-blue-600/20 border border-primary/30 flex items-center justify-center text-primary font-black text-sm flex-shrink-0 shadow-sm">
                         {user.display_name?.[0]?.toUpperCase() || 'U'}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-semibold text-sm leading-tight text-foreground truncate">
+                        <div className="font-bold text-sm leading-tight text-foreground truncate">
                           {user.display_name}
                         </div>
                         <div className="text-xs text-muted-foreground truncate">
-                          {user.username ? `@${user.username}` : 'No username'}
+                          {user.username ? `@${user.username}` : 'Username yo\'q'}
                         </div>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <code className="text-xs bg-muted/60 px-2 py-0.5 rounded font-mono text-muted-foreground border border-border/50">
-                      {user.telegram_id}
-                    </code>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {user.is_online ? (
-                        <Badge variant="success" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">Online</Badge>
-                      ) : (
-                        <Badge variant="outline">Offline</Badge>
-                      )}
-                      {user.is_premium && <Badge variant="warning" className="bg-amber-500/10 text-amber-400 border-amber-500/20">Premium</Badge>}
-                      {user.is_banned && <Badge variant="destructive">Banned</Badge>}
+                    <div className="flex items-center gap-1.5">
+                      <code className="text-xs bg-muted/80 px-2 py-0.5 rounded-lg font-mono text-foreground border border-border/60">
+                        {user.telegram_id}
+                      </code>
+                      <button
+                        onClick={() => copyToClipboard(user.telegram_id)}
+                        className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors"
+                        title="ID nusxalash"
+                      >
+                        {copiedId === user.telegram_id ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-medium">
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1.5">
+                      {user.is_online ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Online
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground border border-border/50">
+                          Offline
+                        </span>
+                      )}
+                      {user.is_premium && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-400 border border-amber-500/30">
+                          <Crown className="h-3 w-3" /> Premium
+                        </span>
+                      )}
+                      {user.is_banned && (
+                        <span className="inline-flex items-center rounded-full bg-destructive/20 px-2 py-0.5 text-xs font-bold text-destructive border border-destructive/30">
+                          Banned
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm font-semibold text-foreground">
                     {user.daily_minutes || 0} min
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
@@ -239,7 +275,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                       <Button
                         size="sm"
                         variant="secondary"
-                        className="h-7 text-xs"
+                        className="h-7 text-xs font-semibold"
                         onClick={() => {
                           setSelectedUserForPremium(user);
                           setPremiumModalVisible(true);
@@ -254,6 +290,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                           variant="ghost"
                           className="h-7 text-xs text-amber-400 hover:text-amber-300"
                           onClick={() => handleRevokePremium(user.telegram_id)}
+                          title="Premium olib tashlash"
                         >
                           <UserX className="h-3.5 w-3.5" />
                         </Button>
@@ -264,6 +301,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                         variant="outline"
                         className="h-7 text-xs"
                         onClick={() => handleResetLimit(user.telegram_id)}
+                        title="Limitni 0 ga reset qilish"
                       >
                         <RotateCcw className="h-3.5 w-3.5 mr-1" /> Reset
                       </Button>
@@ -273,6 +311,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                         variant="destructive"
                         className="h-7 text-xs px-2"
                         onClick={() => handleDeleteUser(user.telegram_id, user.display_name)}
+                        title="Foydalanuvchini o'chirish"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -284,10 +323,10 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
           </TableBody>
         </Table>
 
-        {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-card">
-          <span className="text-xs text-muted-foreground">
-            Jami: {total} foydalanuvchi
+        {/* Pagination Footer */}
+        <div className="flex items-center justify-between px-5 py-3.5 border-t border-border/80 bg-card">
+          <span className="text-xs font-medium text-muted-foreground">
+            Jami: <strong className="text-foreground">{total}</strong> foydalanuvchi
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -299,7 +338,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-xs font-medium text-muted-foreground px-2">
+            <span className="text-xs font-bold text-foreground px-2">
               {page} / {totalPages}
             </span>
             <Button
@@ -318,21 +357,24 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       {/* Grant Premium Dialog */}
       <Dialog open={premiumModalVisible} onOpenChange={setPremiumModalVisible}>
         <DialogHeader>
-          <DialogTitle>Premium statusini berish</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-amber-400 font-bold">
+            <Crown className="h-5 w-5" /> Premium Statusini Berish
+          </DialogTitle>
           <DialogDescription>
-            {selectedUserForPremium?.display_name} ga beriladigan oy muddatini tanlang.
+            <strong>{selectedUserForPremium?.display_name}</strong> foydalanuvchisiga beriladigan premium oy muddatini tanlang.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleGrantPremiumSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-muted-foreground uppercase">
-              Premium muddati (oyda)
+            <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              Premium Muddati (oyda)
             </label>
             <Input
               type="number"
               min={1}
               max={12}
+              className="text-base font-semibold"
               {...register('months', { valueAsNumber: true })}
             />
           </div>
@@ -341,7 +383,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
             <Button type="button" variant="outline" onClick={() => setPremiumModalVisible(false)}>
               Bekor qilish
             </Button>
-            <Button type="submit">
+            <Button type="submit" className="bg-amber-500 hover:bg-amber-600 text-black font-bold">
               <UserCheck className="h-4 w-4 mr-1.5" /> Premium Berish
             </Button>
           </DialogFooter>

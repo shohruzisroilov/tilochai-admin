@@ -9,23 +9,20 @@ import {
   AlertTriangle,
   UserX,
   Clock,
-  Key,
   Star,
+  Send,
   Sparkles,
-  Loader2,
-  Trash2,
+  Zap,
+  Sliders,
 } from 'lucide-react';
 import {
   getAdminStats,
   getAdminSettings,
   updateAdminSettings,
-  testAdminAiKey,
-  getAdminAiModels,
 } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Badge } from '../components/ui/badge';
 
 interface AdminDashboardProps {
   secret: string;
@@ -39,23 +36,14 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     totalSessions: 0,
     openReports: 0,
     blockedUsers: 0,
+    starsTotal: 0,
+    paymentsTotal: 0,
   });
   const [loading, setLoading] = useState(false);
   const [primeHour, setPrimeHour] = useState<number>(20);
   const [savingHour, setSavingHour] = useState(false);
   const [freeMinutes, setFreeMinutes] = useState<number>(10);
   const [savingFree, setSavingFree] = useState(false);
-  const [ieltsPremiumLimit, setIeltsPremiumLimit] = useState<number>(5);
-  const [savingIeltsPremium, setSavingIeltsPremium] = useState(false);
-  const [ieltsLimit, setIeltsLimit] = useState<number>(3);
-  const [savingIelts, setSavingIelts] = useState(false);
-  const [aiKey, setAiKey] = useState<any>(null);
-  const [keyInput, setKeyInput] = useState('');
-  const [modelInput, setModelInput] = useState('');
-  const [savingKey, setSavingKey] = useState(false);
-  const [testingKey, setTestingKey] = useState(false);
-  const [models, setModels] = useState<string[] | null>(null);
-  const [loadingModels, setLoadingModels] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const navigate = useNavigate();
@@ -74,9 +62,9 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     setLoading(true);
     try {
       const res = await getAdminStats(secret);
-      setStats(res.stats);
+      setStats(res.stats || {});
     } catch {
-      showToast('Statistikalarni yuklashda xatolik.');
+      showToast('Statistikalarni yuklashda xatolik yuz berdi.');
     } finally {
       setLoading(false);
     }
@@ -87,10 +75,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       const res = await getAdminSettings(secret);
       setPrimeHour(parseInt(res.settings.prime_time_hour || '20', 10));
       setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '10', 10));
-      setIeltsPremiumLimit(parseInt(res.settings.ielts_premium_daily_limit ?? '5', 10));
-      setIeltsLimit(parseInt(res.settings.ielts_free_trial ?? '3', 10));
-      setAiKey(res.ai ?? null);
-      setModelInput(res.settings.gemini_model ?? '');
     } catch {
       // Fallback
     }
@@ -114,7 +98,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     try {
       await updateAdminSettings(secret, { daily_free_minutes: val });
       setFreeMinutes(val);
-      showToast(val === 0 ? 'Kunlik limit olib tashlandi' : `Kunlik limit ${val} daqiqa`);
+      showToast(val === 0 ? 'Kunlik limit olib tashlandi' : `Kunlik limit ${val} daqiqa qilib belgilandi`);
     } catch {
       showToast('Saqlashda xatolik.');
     } finally {
@@ -122,118 +106,35 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     }
   }
 
-  async function saveIeltsPremiumLimit(val: number) {
-    setSavingIeltsPremium(true);
-    try {
-      await updateAdminSettings(secret, { ielts_premium_daily_limit: val });
-      setIeltsPremiumLimit(val);
-      showToast(`Premium mock limiti: kuniga ${val} ta`);
-    } catch {
-      showToast('Saqlashda xatolik.');
-    } finally {
-      setSavingIeltsPremium(false);
-    }
-  }
-
-  async function saveIeltsLimit(val: number) {
-    setSavingIelts(true);
-    try {
-      await updateAdminSettings(secret, { ielts_free_trial: val });
-      setIeltsLimit(val);
-      showToast(val === 0 ? "IELTS mock o'chirildi" : `Bepul sinov: umriga ${val} ta`);
-    } catch {
-      showToast('Saqlashda xatolik.');
-    } finally {
-      setSavingIelts(false);
-    }
-  }
-
-  async function saveAiKey(override?: string) {
-    const value = (typeof override === 'string' ? override : keyInput).trim();
-    setSavingKey(true);
-    try {
-      const res = await updateAdminSettings(secret, { gemini_api_key: value });
-      setAiKey(res.ai ?? null);
-      setKeyInput('');
-      showToast(value ? 'Kalit saqlandi' : "Kalit o'chirildi");
-    } catch (err: any) {
-      showToast(err?.response?.data?.error || 'Saqlashda xatolik.');
-    } finally {
-      setSavingKey(false);
-    }
-  }
-
-  async function saveAiModel() {
-    setSavingKey(true);
-    try {
-      const res = await updateAdminSettings(secret, { gemini_model: modelInput.trim() });
-      setAiKey(res.ai ?? null);
-      setModelInput(res.settings.gemini_model ?? '');
-      showToast(`Model: ${res.ai?.model ?? 'standart'}`);
-    } catch (err: any) {
-      showToast(err?.response?.data?.error || 'Saqlashda xatolik.');
-    } finally {
-      setSavingKey(false);
-    }
-  }
-
-  async function loadModels() {
-    setLoadingModels(true);
-    try {
-      const res = await getAdminAiModels(secret);
-      if (res.ok) {
-        setModels(res.models);
-        showToast(`${res.models.length} ta model topildi`);
-      } else {
-        showToast(res.error || "Ro'yxatni olib bo'lmadi");
-      }
-    } catch (err: any) {
-      showToast(err?.response?.data?.error || "Ro'yxatni olib bo'lmadi");
-    } finally {
-      setLoadingModels(false);
-    }
-  }
-
-  async function testAiKey() {
-    setTestingKey(true);
-    try {
-      const res = await testAdminAiKey(secret);
-      if (res.ok) {
-        showToast(res.sample ? `${res.model} ishlayapti — "${res.sample}"` : `Kalit ishlayapti (${res.model})`);
-        fetchSettings();
-      } else {
-        showToast(res.error || 'Kalit ishlamadi');
-        fetchSettings();
-      }
-    } catch (err: any) {
-      showToast(err?.response?.data?.error || "Tekshirib bo'lmadi.");
-    } finally {
-      setTestingKey(false);
-    }
-  }
-
   return (
     <div className="space-y-6">
-      {/* Notification Toast */}
+      {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium shadow-lg animate-in slide-in-from-top-2">
-          {toastMessage}
+        <div className="fixed top-20 right-6 z-50 rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold shadow-2xl animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
+          <Sparkles className="h-4 w-4" />
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-card to-card p-6 shadow-md">
+      {/* Main Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/15 via-card/80 to-card p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              Xush kelibsiz, Admin!
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Suhbatdosh ilovasining statistikasi va faolligini ushbu dashboard orqali kuzatib boring.
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
+                Suhbatdosh Boshqaruv Paneli
+              </h2>
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-400 border border-emerald-500/30">
+                v2.5 Active
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-xl">
+              Foydalanuvchilar faolligi, suhbatlar statistikasi va platforma sozlamalarini jonli ravishda kuzatib boring.
             </p>
           </div>
           <Button
             variant="outline"
+            className="border-primary/30 hover:bg-primary/10 shadow-sm"
             onClick={() => {
               fetchStats();
               showToast('Statistikalar yangilandi.');
@@ -246,154 +147,131 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </div>
       </div>
 
-      {/* Stats Cards Grid */}
+      {/* Metrics Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Users */}
-        <Card className="bg-card/90 border-border hover:border-primary/40 transition-all shadow-sm hover:shadow-md">
+        <Card className="glass-card hover:border-blue-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Jami a'zolar</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Jami a'zolar</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400">
               <Users className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black tracking-tight">{stats.totalUsers}</div>
+            <div className="text-3xl font-black tracking-tight text-foreground">{stats.totalUsers}</div>
+            <p className="text-[11px] text-muted-foreground mt-1">Ro'yxatdan o'tgan jami bot a'zolari</p>
           </CardContent>
         </Card>
 
         {/* Online Users */}
-        <Card className="bg-card/90 border-border hover:border-emerald-500/40 transition-all shadow-sm hover:shadow-md">
+        <Card className="glass-card hover:border-emerald-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Hozir online</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Hozir online</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black tracking-tight text-emerald-400">{stats.onlineUsers}</div>
+            <div className="text-3xl font-black tracking-tight text-emerald-400">{stats.onlineUsers}</div>
+            <p className="text-[11px] text-muted-foreground mt-1">Suhbatga tayyor jonli a'zolar</p>
           </CardContent>
         </Card>
 
         {/* Premium Users */}
-        <Card className="bg-card/90 border-border hover:border-amber-500/40 transition-all shadow-sm hover:shadow-md">
+        <Card className="glass-card hover:border-amber-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Premium a'zolar</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Premium a'zolar</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
               <Rocket className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black tracking-tight text-amber-400">{stats.premiumUsers}</div>
+            <div className="text-3xl font-black tracking-tight text-amber-400">{stats.premiumUsers}</div>
+            <p className="text-[11px] text-muted-foreground mt-1">Faol premium obunachi a'zolar</p>
           </CardContent>
         </Card>
 
         {/* Total Sessions */}
-        <Card className="bg-card/90 border-border hover:border-purple-500/40 transition-all shadow-sm hover:shadow-md">
+        <Card className="glass-card hover:border-purple-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Jami suhbatlar</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Jami suhbatlar</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400">
               <MessageSquare className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black tracking-tight text-purple-400">{stats.totalSessions}</div>
+            <div className="text-3xl font-black tracking-tight text-purple-400">{stats.totalSessions}</div>
+            <p className="text-[11px] text-muted-foreground mt-1">Amalga oshirilgan barcha muloqotlar</p>
           </CardContent>
         </Card>
 
         {/* Open Reports */}
         <Card
-          className={`bg-card/90 border-border cursor-pointer transition-all hover:shadow-md ${
-            stats.openReports > 0 ? 'border-destructive/60 bg-destructive/5' : 'hover:border-destructive/40'
+          className={`glass-card cursor-pointer transition-all hover:scale-[1.01] ${
+            stats.openReports > 0 ? 'border-destructive/60 bg-destructive/10' : 'hover:border-destructive/40'
           }`}
           onClick={() => navigate('/reports')}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Ochiq shikoyatlar</CardTitle>
-            <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${stats.openReports > 0 ? 'bg-destructive/20 text-destructive' : 'bg-muted text-muted-foreground'}`}>
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Ochiq shikoyatlar</CardTitle>
+            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${stats.openReports > 0 ? 'bg-destructive/20 text-destructive border border-destructive/40' : 'bg-muted text-muted-foreground'}`}>
               <AlertTriangle className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-black tracking-tight ${stats.openReports > 0 ? 'text-destructive' : ''}`}>
+            <div className={`text-3xl font-black tracking-tight ${stats.openReports > 0 ? 'text-destructive' : ''}`}>
               {stats.openReports}
             </div>
+            <p className="text-[11px] text-muted-foreground mt-1">Ko'rib chiqilishi lozim bo'lgan shikoyatlar</p>
           </CardContent>
         </Card>
 
         {/* Blocked Users */}
-        <Card className="bg-card/90 border-border hover:border-rose-500/40 transition-all shadow-sm hover:shadow-md">
+        <Card className="glass-card hover:border-rose-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Botni bloklaganlar</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Botni bloklaganlar</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
               <UserX className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black tracking-tight text-rose-400">{stats.blockedUsers}</div>
+            <div className="text-3xl font-black tracking-tight text-rose-400">{stats.blockedUsers}</div>
             {stats.totalUsers > 0 && (
-              <p className="text-xs text-muted-foreground mt-1">
-                bazaning <span className="font-semibold text-foreground">{Math.round((stats.blockedUsers / stats.totalUsers) * 100)}%</span> (maqsad: &lt;15%)
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Bazaning <span className="font-semibold text-foreground">{Math.round((stats.blockedUsers / stats.totalUsers) * 100)}%</span> (Maqsad: &lt;15%)
               </p>
             )}
           </CardContent>
         </Card>
 
-        {/* Daily Free Limit */}
-        <Card className="bg-card/90 border-border hover:border-amber-500/40 transition-all shadow-sm hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Kunlik bepul limit</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
-              <Clock className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div className="text-2xl font-black tracking-tight text-amber-400">
-              {freeMinutes === 0 ? 'Cheksiz' : `${freeMinutes} min`}
-            </div>
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min={0}
-                max={1440}
-                value={freeMinutes}
-                onChange={(e) => setFreeMinutes(parseInt(e.target.value, 10) || 0)}
-                className="w-20 h-7 text-xs"
-              />
-              <Button size="sm" variant="outline" className="h-7 text-xs" disabled={savingFree} onClick={() => saveFreeMinutes(freeMinutes)}>
-                Saqlash
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Telegram Stars Total */}
-        <Card className="bg-card/90 border-border hover:border-yellow-500/40 transition-all shadow-sm hover:shadow-md">
+        <Card className="glass-card hover:border-yellow-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Stars — jami</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-500/10 text-yellow-400">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Stars — Jami Tushum</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-400">
               <Star className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black tracking-tight text-yellow-400">
+            <div className="text-3xl font-black tracking-tight text-yellow-400">
               ⭐ {stats.starsTotal ?? 0}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {stats.paymentsTotal ?? 0} ta to'lov bajarildi
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {stats.paymentsTotal ?? 0} ta muvaffaqiyatli to'lov
             </p>
           </CardContent>
         </Card>
 
-        {/* Prime time */}
-        <Card className="bg-card/90 border-border hover:border-primary/40 transition-all shadow-sm hover:shadow-md">
+        {/* System Prime Time */}
+        <Card className="glass-card hover:border-primary/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Prime time voborish vaqti</CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Prime Time Soati</CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/30 text-primary">
               <Clock className="h-4 w-4" />
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="text-2xl font-black tracking-tight">
+            <div className="text-3xl font-black tracking-tight text-foreground">
               {String(primeHour).padStart(2, '0')}:00
             </div>
             <div className="flex items-center gap-2">
@@ -401,7 +279,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 value={primeHour}
                 onChange={(e) => saveHour(parseInt(e.target.value, 10))}
                 disabled={savingHour}
-                className="h-7 rounded-md border border-input bg-background/50 px-2 text-xs text-foreground focus:outline-none"
+                className="h-7 rounded-lg border border-border bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 {Array.from({ length: 24 }, (_, h) => (
                   <option key={h} value={h}>
@@ -409,63 +287,134 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                   </option>
                 ))}
               </select>
-              <span className="text-xs text-muted-foreground">Toshkent</span>
+              <span className="text-[11px] text-muted-foreground font-medium">Toshkent vaqti</span>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Gemini AI Settings Card */}
-      <Card className="bg-card/80 border-border">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Key className="h-5 w-5 text-primary" />
-            <CardTitle>Gemini AI Sozlamalari</CardTitle>
-          </div>
-          <CardDescription>
-            {aiKey?.configured
-              ? `Manba: ${aiKey.source === 'panel' ? 'admin panel' : '.env fayli'} · Model: ${aiKey.model}`
-              : "Kalitsiz IELTS mock ilovada umuman ko'rinmaydi"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
-              type="password"
-              value={keyInput}
-              placeholder={aiKey?.configured ? 'Yangi API kalit...' : 'AIzaSy...'}
-              onChange={(e) => setKeyInput(e.target.value)}
-              className="max-w-xs"
-            />
-            <Button size="sm" onClick={() => saveAiKey()} disabled={savingKey || !keyInput.trim()}>
-              {savingKey ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Kalitni Saqlash'}
-            </Button>
-            <Button size="sm" variant="outline" onClick={testAiKey} disabled={testingKey || !aiKey?.configured}>
-              {testingKey ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Tekshirish'}
-            </Button>
-            {aiKey?.source === 'panel' && (
-              <Button size="sm" variant="destructive" onClick={() => saveAiKey('')} disabled={savingKey}>
-                <Trash2 className="h-4 w-4 mr-1" /> O'chirish
+      {/* Quick Controls Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Daily Free Minutes Limit Card */}
+        <Card className="lg:col-span-6 glass-panel border-border/80">
+          <CardHeader>
+            <div className="flex items-center gap-2.5">
+              <Sliders className="h-5 w-5 text-amber-400" />
+              <div>
+                <CardTitle className="text-base font-bold">Kunlik Bepul Limit Sozlamasi</CardTitle>
+                <CardDescription className="text-xs">
+                  Oddiy foydalanuvchilar uchun kunlik suhbatlashish daqiqasini belgilang.
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={0}
+                  max={1440}
+                  value={freeMinutes}
+                  onChange={(e) => setFreeMinutes(parseInt(e.target.value, 10) || 0)}
+                  className="w-28 text-sm font-semibold"
+                />
+                <span className="text-xs font-semibold text-muted-foreground">daqiqa</span>
+              </div>
+              <Button size="sm" disabled={savingFree} onClick={() => saveFreeMinutes(freeMinutes)}>
+                Saqlash
               </Button>
-            )}
-          </div>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border">
-            <Input
-              value={modelInput}
-              placeholder="gemini-1.5-flash"
-              onChange={(e) => setModelInput(e.target.value)}
-              className="max-w-xs"
-            />
-            <Button size="sm" variant="secondary" onClick={saveAiModel} disabled={savingKey}>
-              Modelni saqlash
+            <div className="pt-2 border-t border-border/50">
+              <span className="text-xs text-muted-foreground font-medium block mb-2">Tezkor qiymatlar:</span>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: '5 min', val: 5 },
+                  { label: '10 min', val: 10 },
+                  { label: '15 min', val: 15 },
+                  { label: 'Cheksiz (0)', val: 0 },
+                ].map((preset) => (
+                  <Button
+                    key={preset.val}
+                    size="sm"
+                    variant={freeMinutes === preset.val ? 'default' : 'outline'}
+                    className="h-7 text-xs"
+                    onClick={() => saveFreeMinutes(preset.val)}
+                    disabled={savingFree}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Fast Action Shortcuts */}
+        <Card className="lg:col-span-6 glass-panel border-border/80">
+          <CardHeader>
+            <div className="flex items-center gap-2.5">
+              <Zap className="h-5 w-5 text-primary" />
+              <div>
+                <CardTitle className="text-base font-bold">Tezkor Boshqaruv Tugmalari</CardTitle>
+                <CardDescription className="text-xs">
+                  Tez-tez ishlatiladigan admin bo'limlariga o'tish
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-3">
+            <Button
+              variant="outline"
+              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              onClick={() => navigate('/users')}
+            >
+              <Users className="h-4 w-4 text-blue-400" />
+              <div className="text-left">
+                <div className="text-xs font-bold">Foydalanuvchilar</div>
+                <div className="text-[10px] text-muted-foreground">A'zolarni boshqarish</div>
+              </div>
             </Button>
-            <Button size="sm" variant="outline" onClick={loadModels} disabled={loadingModels || !aiKey?.configured}>
-              {loadingModels ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Modellarni ko\'rish'}
+
+            <Button
+              variant="outline"
+              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              onClick={() => navigate('/broadcast')}
+            >
+              <Send className="h-4 w-4 text-emerald-400" />
+              <div className="text-left">
+                <div className="text-xs font-bold">Broadcast E'lon</div>
+                <div className="text-[10px] text-muted-foreground">Botga xabar yuborish</div>
+              </div>
             </Button>
-          </div>
-        </CardContent>
-      </Card>
+
+            <Button
+              variant="outline"
+              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              onClick={() => navigate('/reports')}
+            >
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              <div className="text-left">
+                <div className="text-xs font-bold">Shikoyatlar</div>
+                <div className="text-[10px] text-muted-foreground">{stats.openReports} ta ochiq</div>
+              </div>
+            </Button>
+
+            <Button
+              variant="outline"
+              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              onClick={() => navigate('/sessions')}
+            >
+              <MessageSquare className="h-4 w-4 text-purple-400" />
+              <div className="text-left">
+                <div className="text-xs font-bold">Suhbatlar Logi</div>
+                <div className="text-[10px] text-muted-foreground">Muloqotlar tarixi</div>
+              </div>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
