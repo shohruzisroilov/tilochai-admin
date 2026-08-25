@@ -101,16 +101,23 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         openai_model: openAiModel,
         gemini_model: geminiModel,
       };
-      if (openAiKey && !openAiKey.includes('…')) {
+      if (openAiKey && !openAiKey.includes('…') && !openAiKey.includes('•')) {
         payload.openai_api_key = openAiKey;
       }
-      if (geminiKey && !geminiKey.includes('…')) {
+      if (geminiKey && !geminiKey.includes('…') && !geminiKey.includes('•')) {
         payload.gemini_api_key = geminiKey;
       }
-      await updateAdminSettings(secret, payload);
+      const res = await updateAdminSettings(secret, payload);
+      if (res.settings) {
+        setAiProvider((res.settings.ai_provider as any) || 'openai');
+        setOpenAiKey(res.settings.openai_api_key || '');
+        setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
+        setGeminiKey(res.settings.gemini_api_key || '');
+        setGeminiModel(res.settings.gemini_model || 'gemini-1.5-flash');
+      }
       showToast("AI Partner & Examiner sozlamalari muvaffaqiyatli saqlandi!");
     } catch (err: any) {
-      showToast(err?.message || "AI sozlamalarini saqlashda xatolik.");
+      showToast(err?.response?.data?.error || err?.message || "AI sozlamalarini saqlashda xatolik.");
     } finally {
       setSavingAi(false);
     }
@@ -493,7 +500,18 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
           {/* OpenAI Settings Block */}
           <div className="space-y-3 p-4 rounded-xl bg-background/50 border border-border/60">
-            <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">OpenAI Sozlamalari (Tavsiya etiladi)</h4>
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">OpenAI Sozlamalari (Tavsiya etiladi)</h4>
+              {openAiKey ? (
+                <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  ✓ Kalit saqlangan ({openAiKey.slice(0, 10)}...)
+                </span>
+              ) : (
+                <span className="text-[11px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                  Kalit kiritilmagan
+                </span>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">OpenAI API Key (sk-...):</label>
@@ -520,7 +538,18 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
           {/* Gemini Settings Block */}
           <div className="space-y-3 p-4 rounded-xl bg-background/50 border border-border/60">
-            <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Google Gemini Sozlamalari</h4>
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Google Gemini Sozlamalari</h4>
+              {geminiKey ? (
+                <span className="text-[11px] font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
+                  ✓ Kalit saqlangan ({geminiKey.slice(0, 10)}...)
+                </span>
+              ) : (
+                <span className="text-[11px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                  Kalit kiritilmagan
+                </span>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">Gemini API Key:</label>
