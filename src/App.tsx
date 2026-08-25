@@ -89,8 +89,9 @@ function AdminInner() {
       await getAdminStats(sec);
       setIsLoggedIn(true);
     } catch (err) {
-      console.error(err);
+      console.error('Admin secret verification failed:', err);
       setIsLoggedIn(false);
+      setSecret('');
       localStorage.removeItem('admin_secret');
     } finally {
       setVerifying(false);
@@ -100,19 +101,25 @@ function AdminInner() {
   async function handleLogin(values: { username: string; password: string }) {
     const { username, password } = values;
     setLoginError('');
-    if (username !== 'admin') {
-      setLoginError('Invalid admin username.');
+    if (username.trim().toLowerCase() !== 'admin') {
+      setLoginError('Invalid admin username. Use "admin"');
       return;
     }
 
+    const cleanPass = password.trim();
     setLoginLoading(true);
     try {
-      await getAdminStats(password);
-      setSecret(password);
+      await getAdminStats(cleanPass);
+      setSecret(cleanPass);
       setIsLoggedIn(true);
-      localStorage.setItem('admin_secret', password);
-    } catch (err) {
-      setLoginError('Incorrect password or server is offline.');
+      localStorage.setItem('admin_secret', cleanPass);
+    } catch (err: any) {
+      console.error('Login error:', err);
+      if (err.response?.status === 401) {
+        setLoginError('Incorrect Admin Secret Key.');
+      } else {
+        setLoginError('Server offline or network error.');
+      }
     } finally {
       setLoginLoading(false);
     }
