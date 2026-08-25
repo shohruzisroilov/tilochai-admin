@@ -48,6 +48,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // AI Settings State
+  const [aiEnabled, setAiEnabled] = useState<'true' | 'false'>('true');
   const [aiProvider, setAiProvider] = useState<'openai' | 'gemini'>('openai');
   const [openAiKey, setOpenAiKey] = useState('');
   const [openAiModel, setOpenAiModel] = useState('gpt-4o-mini');
@@ -84,6 +85,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       const res = await getAdminSettings(secret);
       setPrimeHour(parseInt(res.settings.prime_time_hour || '20', 10));
       setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '10', 10));
+      setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
       setAiProvider((res.settings.ai_provider as any) || 'openai');
       setOpenAiKey(res.settings.openai_api_key || '');
       setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
@@ -98,6 +100,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     setSavingAi(true);
     try {
       const payload: any = {
+        ai_enabled: aiEnabled,
         ai_provider: aiProvider,
         openai_model: openAiModel,
         gemini_model: geminiModel,
@@ -110,6 +113,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       }
       const res = await updateAdminSettings(secret, payload);
       if (res.settings) {
+        setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
         setAiProvider((res.settings.ai_provider as any) || 'openai');
         setOpenAiKey(res.settings.openai_api_key || '');
         setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
@@ -504,8 +508,23 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Active Provider Selector */}
+          {/* AI Feature Master Switch & Provider Selector */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-border/50">
+            <div>
+              <label className="text-xs font-bold text-muted-foreground block mb-1.5">AI Xizmatlari Holati (Master Switch):</label>
+              <select
+                value={aiEnabled}
+                onChange={(e) => setAiEnabled(e.target.value as any)}
+                className={`w-full h-9 rounded-xl border font-bold px-3 text-xs focus:outline-none focus:ring-1 ${
+                  aiEnabled === 'true'
+                    ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 focus:ring-emerald-500'
+                    : 'border-rose-500/50 bg-rose-500/10 text-rose-400 focus:ring-rose-500'
+                }`}
+              >
+                <option value="true" className="bg-background text-foreground font-semibold">🟢 Yoqilgan (Active)</option>
+                <option value="false" className="bg-background text-foreground font-semibold">🔴 O'chirilgan (Disabled)</option>
+              </select>
+            </div>
             <div>
               <label className="text-xs font-bold text-muted-foreground block mb-1.5">Asosiy AI Provider:</label>
               <select
@@ -516,9 +535,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 <option value="openai">OpenAI (Whisper + GPT-4o-mini)</option>
                 <option value="gemini">Google Gemini (Gemini 1.5 Flash)</option>
               </select>
-            </div>
-            <div className="flex items-center text-xs text-muted-foreground pt-5">
-              💡 Tanlangan provider AI Partner nutq va grammatika tahlili uchun ishlatiladi.
             </div>
           </div>
 
