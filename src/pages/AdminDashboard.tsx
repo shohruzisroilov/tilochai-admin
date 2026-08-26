@@ -49,11 +49,8 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
   // AI Settings State
   const [aiEnabled, setAiEnabled] = useState<'true' | 'false'>('true');
-  const [aiProvider, setAiProvider] = useState<'openai' | 'gemini'>('openai');
   const [openAiKey, setOpenAiKey] = useState('');
   const [openAiModel, setOpenAiModel] = useState('gpt-4o-mini');
-  const [geminiKey, setGeminiKey] = useState('');
-  const [geminiModel, setGeminiModel] = useState('gemini-1.5-flash');
   const [savingAi, setSavingAi] = useState(false);
 
   const navigate = useNavigate();
@@ -86,11 +83,8 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       setPrimeHour(parseInt(res.settings.prime_time_hour || '20', 10));
       setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '10', 10));
       setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
-      setAiProvider((res.settings.ai_provider as any) || 'openai');
       setOpenAiKey(res.settings.openai_api_key || '');
       setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
-      setGeminiKey(res.settings.gemini_api_key || '');
-      setGeminiModel(res.settings.gemini_model || 'gemini-1.5-flash');
     } catch {
       // Fallback
     }
@@ -101,24 +95,16 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     try {
       const payload: any = {
         ai_enabled: aiEnabled,
-        ai_provider: aiProvider,
         openai_model: openAiModel,
-        gemini_model: geminiModel,
       };
       if (openAiKey && !openAiKey.includes('…') && !openAiKey.includes('•')) {
         payload.openai_api_key = openAiKey;
       }
-      if (geminiKey && !geminiKey.includes('…') && !geminiKey.includes('•')) {
-        payload.gemini_api_key = geminiKey;
-      }
       const res = await updateAdminSettings(secret, payload);
       if (res.settings) {
         setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
-        setAiProvider((res.settings.ai_provider as any) || 'openai');
         setOpenAiKey(res.settings.openai_api_key || '');
         setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
-        setGeminiKey(res.settings.gemini_api_key || '');
-        setGeminiModel(res.settings.gemini_model || 'gemini-1.5-flash');
       }
       showToast("AI Partner & Examiner sozlamalari muvaffaqiyatli saqlandi!");
     } catch (err: any) {
@@ -493,7 +479,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
               <div>
                 <CardTitle className="text-base font-bold">AI Speaking Partner & Examiner Sozlamalari</CardTitle>
                 <CardDescription className="text-xs">
-                  AI Partner muloqoti va Whisper / GPT-4o / Gemini API kalitlarini sozlashingiz mumkin.
+                  AI Partner, IELTS va CEFR baholash — hammasi bitta OpenAI kaliti orqali ishlaydi.
                 </CardDescription>
               </div>
             </div>
@@ -525,23 +511,12 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 <option value="false" className="bg-background text-foreground font-semibold">🔴 O'chirilgan (Disabled)</option>
               </select>
             </div>
-            <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1.5">Asosiy AI Provider:</label>
-              <select
-                value={aiProvider}
-                onChange={(e) => setAiProvider(e.target.value as any)}
-                className="w-full h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              >
-                <option value="openai">OpenAI (Whisper + GPT-4o-mini)</option>
-                <option value="gemini">Google Gemini (Gemini 1.5 Flash)</option>
-              </select>
-            </div>
           </div>
 
           {/* OpenAI Settings Block */}
           <div className="space-y-3 p-4 rounded-xl bg-background/50 border border-border/60">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">OpenAI Sozlamalari (Tavsiya etiladi)</h4>
+              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">OpenAI Sozlamalari</h4>
               {openAiKey ? (
                 <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                   ✓ Kalit saqlangan ({openAiKey.slice(0, 10)}...)
@@ -576,43 +551,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
             </div>
           </div>
 
-          {/* Gemini Settings Block */}
-          <div className="space-y-3 p-4 rounded-xl bg-background/50 border border-border/60">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Google Gemini Sozlamalari</h4>
-              {geminiKey ? (
-                <span className="text-[11px] font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
-                  ✓ Kalit saqlangan ({geminiKey.slice(0, 10)}...)
-                </span>
-              ) : (
-                <span className="text-[11px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                  Kalit kiritilmagan
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">Gemini API Key:</label>
-                <Input
-                  type="password"
-                  placeholder="AIzaSy..."
-                  value={geminiKey}
-                  onChange={(e) => setGeminiKey(e.target.value)}
-                  className="h-9 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">Gemini Model:</label>
-                <Input
-                  type="text"
-                  placeholder="gemini-1.5-flash"
-                  value={geminiModel}
-                  onChange={(e) => setGeminiModel(e.target.value)}
-                  className="h-9 text-xs font-mono"
-                />
-              </div>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>

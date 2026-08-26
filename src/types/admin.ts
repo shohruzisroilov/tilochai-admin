@@ -38,8 +38,6 @@ export interface AdminStats {
 export interface AdminSettings {
   daily_free_minutes: number;
   prime_time_hour: number;
-  gemini_api_key?: string;
-  gemini_model?: string;
   ielts_free_trial?: number;
   ielts_premium_daily_limit?: number;
 }
