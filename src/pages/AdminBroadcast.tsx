@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Send, Eye, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import ReactQuill from 'react-quill-new';
+import DOMPurify from 'dompurify';
 import 'react-quill-new/dist/quill.snow.css';
 import { sendAdminBroadcast } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
@@ -151,15 +152,32 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
     }
   };
 
+  /**
+   * Builds the preview markup for dangerouslySetInnerHTML.
+   *
+   * The editor produces HTML that we inject verbatim, so anything the pasted content
+   * carries would execute on the admin origin — where the session token lives.
+   * Sanitising down to the tags Telegram actually renders removes that path and
+   * makes the preview a truer picture of what will be sent.
+   */
   function renderPreviewText(html: string) {
+    const placeholder =
+      '<span class="text-muted-foreground italic">Matn kiriting (Real-time Preview)...</span>';
+
     if (!html || html === '<p><br></p>' || html === '<p></p>') {
-      return '<span class="text-muted-foreground italic">Matn kiriting (Real-time Preview)...</span>';
+      return placeholder;
     }
     const telegramHtml = convertQuillHtmlToTelegramHtml(html);
     if (!telegramHtml) {
-      return '<span class="text-muted-foreground italic">Matn kiriting (Real-time Preview)...</span>';
+      return placeholder;
     }
-    return telegramHtml.replace(/\n/g, '<br/>');
+
+    return DOMPurify.sanitize(telegramHtml.replace(/\n/g, '<br/>'), {
+      // Telegram's own HTML subset, plus <br> for the preview's line breaks.
+      ALLOWED_TAGS: ['b', 'strong', 'i', 'em', 'u', 's', 'a', 'code', 'pre', 'br', 'span'],
+      ALLOWED_ATTR: ['href', 'class'],
+      ALLOWED_URI_REGEXP: /^https?:\/\//i,
+    });
   }
 
   async function handleFinish(data: BroadcastFormData) {

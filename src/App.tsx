@@ -17,7 +17,7 @@ import {
   Activity,
   ShieldCheck,
 } from 'lucide-react';
-import { getAdminStats } from './api/adminApi';
+import { getAdminStats, adminLogin } from './api/adminApi';
 
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
@@ -64,11 +64,42 @@ export default function App() {
   );
 }
 
+const ADMIN_TOKEN_KEY = 'admin_token';
+
+function storeToken(token: string) {
+  try {
+    sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+  } catch {
+    // Private mode / storage disabled — the in-memory token still works for this tab.
+  }
+}
+
+function clearStoredToken() {
+  try {
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    // Remove the pre-token credential if an older build left one behind.
+    localStorage.removeItem('admin_secret');
+  } catch {
+    /* ignore */
+  }
+}
+
 function AdminInner() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [secret, setSecret] = useState<string>(() => localStorage.getItem('admin_secret') || '');
+  // Holds a short-lived session token, NOT the admin secret.
+  //
+  // The secret used to live in localStorage forever: any XSS on this origin handed
+  // over permanent full-admin access, and there was no way to revoke it. The token
+  // expires server-side after 8h and sessionStorage clears when the tab closes.
+  const [secret, setSecret] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -95,10 +126,10 @@ function AdminInner() {
         setOpenReportsCount(res.stats.openReports);
       }
     } catch (err) {
-      console.error('Admin secret verification failed:', err);
+      console.error('Admin token verification failed:', err);
       setIsLoggedIn(false);
       setSecret('');
-      localStorage.removeItem('admin_secret');
+      clearStoredToken();
     } finally {
       setVerifying(false);
     }
@@ -115,17 +146,23 @@ function AdminInner() {
     const cleanPass = password.trim();
     setLoginLoading(true);
     try {
-      const res = await getAdminStats(cleanPass);
-      setSecret(cleanPass);
+      // Exchange the secret for a session token once; the secret itself is never
+      // stored and never leaves this function.
+      const { token } = await adminLogin(cleanPass);
+
+      const res = await getAdminStats(token);
+      setSecret(token);
       setIsLoggedIn(true);
       if (res?.stats?.openReports !== undefined) {
         setOpenReportsCount(res.stats.openReports);
       }
-      localStorage.setItem('admin_secret', cleanPass);
+      storeToken(token);
     } catch (err: any) {
       console.error('Login error:', err);
       if (err.response?.status === 401) {
         setLoginError('Admin Secret Key noto\'g\'ri.');
+      } else if (err.response?.status === 429) {
+        setLoginError('Juda ko\'p urinish. Biroz kuting va qayta urining.');
       } else {
         setLoginError('Server javob bermadi yoki tarmoqda xatolik.');
       }
@@ -135,7 +172,7 @@ function AdminInner() {
   }
 
   function handleLogout() {
-    localStorage.removeItem('admin_secret');
+    clearStoredToken();
     setSecret('');
     setIsLoggedIn(false);
     setProfileDropdown(false);
