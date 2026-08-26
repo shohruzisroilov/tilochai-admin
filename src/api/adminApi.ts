@@ -25,11 +25,14 @@ export const getAdminAiModels = (secret: string) =>
     .get(`${BASE_URL}/admin/settings/ai-models`, { headers: headers(secret), timeout: 30000 })
     .then((r) => r.data);
 
-export const getAdminUsers = (secret: string, q = '', page = 1, limit = 10) =>
+export const getAdminUsers = (secret: string, q = '', page = 1, limit = 10, filter = '') =>
   axios
-    .get(`${BASE_URL}/admin/users?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`, {
-      headers: headers(secret),
-    })
+    .get(
+      `${BASE_URL}/admin/users?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`,
+      {
+        headers: headers(secret),
+      }
+    )
     .then((r) => r.data);
 
 export const getAdminSessions = (secret: string, page = 1, limit = 10) =>

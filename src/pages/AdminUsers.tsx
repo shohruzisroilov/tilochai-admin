@@ -48,6 +48,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
 
+  const [filterMode, setFilterMode] = useState<'all' | 'blocked'>('all');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | number | null>(null);
@@ -67,13 +68,13 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   useEffect(() => {
-    fetchUsers(page, pageSize, searchQuery);
-  }, [page, pageSize, searchQuery, secret]);
+    fetchUsers(page, pageSize, searchQuery, filterMode);
+  }, [page, pageSize, searchQuery, filterMode, secret]);
 
-  async function fetchUsers(p: number, ps: number, q: string) {
+  async function fetchUsers(p: number, ps: number, q: string, filter = filterMode) {
     setLoading(true);
     try {
-      const res = await getAdminUsers(secret, q, p, ps);
+      const res = await getAdminUsers(secret, q, p, ps, filter === 'blocked' ? 'blocked' : '');
       setUsers(res.users || []);
       setTotal(res.total || 0);
     } catch {
@@ -103,7 +104,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       setPremiumModalVisible(false);
       setSelectedUserForPremium(null);
       reset();
-      fetchUsers(page, pageSize, searchQuery);
+      fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast('Premium berishda xatolik yuz berdi.');
     }
@@ -113,7 +114,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     try {
       await revokeAdminPremium(secret, telegramId);
       showToast('Premium statusi bekor qilindi.');
-      fetchUsers(page, pageSize, searchQuery);
+      fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast('Premium bekor qilishda xatolik yuz berdi.');
     }
@@ -123,7 +124,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     try {
       await resetAdminLimit(secret, telegramId);
       showToast('Foydalanuvchi limiti 0 daqiqaga reset qilindi.');
-      fetchUsers(page, pageSize, searchQuery);
+      fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast('Limitni tozalashda xatolik yuz berdi.');
     }
@@ -134,7 +135,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     try {
       await deleteAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) o'chirildi.`);
-      fetchUsers(page, pageSize, searchQuery);
+      fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Foydalanuvchini o'chirishda xatolik yuz berdi.");
     }
@@ -153,22 +154,54 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
 
       {/* Header Controls */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full sm:max-w-md">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Ism, username yoki Telegram ID..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-9 bg-card/60"
-            />
-          </div>
-          <Button type="submit" variant="default" size="sm" className="font-semibold shadow-sm">
-            Qidirish
-          </Button>
-        </form>
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto flex-1">
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full sm:max-w-xs">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Ism, username yoki Telegram ID..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="pl-9 bg-card/60"
+              />
+            </div>
+            <Button type="submit" variant="default" size="sm" className="font-semibold shadow-sm">
+              Qidirish
+            </Button>
+          </form>
 
-        <Button variant="outline" size="sm" onClick={() => fetchUsers(page, pageSize, searchQuery)} disabled={loading}>
+          {/* Filter Tabs */}
+          <div className="flex items-center rounded-xl bg-muted/60 p-1 border border-border/60">
+            <button
+              onClick={() => {
+                setFilterMode('all');
+                setPage(1);
+              }}
+              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
+                filterMode === 'all'
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Barchasi
+            </button>
+            <button
+              onClick={() => {
+                setFilterMode('blocked');
+                setPage(1);
+              }}
+              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
+                filterMode === 'blocked'
+                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-sm font-bold'
+                  : 'text-rose-400/70 hover:text-rose-400'
+              }`}
+            >
+              <UserX className="h-3 w-3" /> Botni Bloklaganlar
+            </button>
+          </div>
+        </div>
+
+        <Button variant="outline" size="sm" onClick={() => fetchUsers(page, pageSize, searchQuery, filterMode)} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
           Yangilash
         </Button>
@@ -255,6 +288,11 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                       {user.is_premium && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-400 border border-amber-500/30">
                           <Crown className="h-3 w-3" /> Premium
+                        </span>
+                      )}
+                      {user.bot_blocked && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-xs font-bold text-rose-400 border border-rose-500/30" title="Foydalanuvchi Telegram botni bloklagan">
+                          <UserX className="h-3 w-3" /> Bot Blocked
                         </span>
                       )}
                       {user.is_banned && (
