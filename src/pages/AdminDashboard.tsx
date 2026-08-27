@@ -87,7 +87,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   const [aiEnabled, setAiEnabled] = useState<'true' | 'false'>('true');
   const [openAiKey, setOpenAiKey] = useState('');
   const [openAiModel, setOpenAiModel] = useState('gpt-4o-mini');
-  const [openAiGraderModel, setOpenAiGraderModel] = useState('gpt-5-mini');
+  const [openAiGraderModel, setOpenAiGraderModel] = useState('gpt-5.5');
   const [savingAi, setSavingAi] = useState(false);
 
   const navigate = useNavigate();
@@ -122,7 +122,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
       setOpenAiKey(res.settings.openai_api_key || '');
       setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
-      setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5-mini');
+      setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5.5');
       setMockLimits(readLimits(res.settings));
     } catch {
       // Fallback
@@ -145,7 +145,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
         setOpenAiKey(res.settings.openai_api_key || '');
         setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
-        setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5-mini');
+        setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5.5');
       }
       showToast("AI Partner & Examiner sozlamalari muvaffaqiyatli saqlandi!");
     } catch (err: any) {
@@ -163,7 +163,12 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       const res = await testAdminAiKey(secret);
       if (res.ok) {
         const info = res.graderModel ? `Chat: ${res.model}, Grader: ${res.graderModel}` : (res.model || 'OK');
-        showToast(`🟢 AI Ulanish muvaffaqiyatli! (${info})`);
+        if (res.warning) {
+          // Reachable key, unreachable grader: grading still runs, but scores worse.
+          showToast(`🟡 ${res.warning}`);
+        } else {
+          showToast(`🟢 AI Ulanish muvaffaqiyatli! (${info})`);
+        }
       } else {
         showToast(`🔴 ${res.error || 'AI ulanishida xatolik'}`);
       }
@@ -659,7 +664,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 <label className="text-xs font-medium text-muted-foreground block mb-1">Grader Model (Baholash):</label>
                 <Input
                   type="text"
-                  placeholder="gpt-5-mini"
+                  placeholder="gpt-5.5"
                   value={openAiGraderModel}
                   onChange={(e) => setOpenAiGraderModel(e.target.value)}
                   className="h-9 text-xs font-mono"
