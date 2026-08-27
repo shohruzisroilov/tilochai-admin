@@ -162,7 +162,8 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     try {
       const res = await testAdminAiKey(secret);
       if (res.ok) {
-        showToast(`🟢 AI Ulanish muvaffaqiyatli! (${res.model || 'OK'})`);
+        const info = res.graderModel ? `Chat: ${res.model}, Grader: ${res.graderModel}` : (res.model || 'OK');
+        showToast(`🟢 AI Ulanish muvaffaqiyatli! (${info})`);
       } else {
         showToast(`🔴 ${res.error || 'AI ulanishida xatolik'}`);
       }
