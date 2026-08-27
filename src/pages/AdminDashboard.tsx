@@ -87,6 +87,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   const [aiEnabled, setAiEnabled] = useState<'true' | 'false'>('true');
   const [openAiKey, setOpenAiKey] = useState('');
   const [openAiModel, setOpenAiModel] = useState('gpt-4o-mini');
+  const [openAiGraderModel, setOpenAiGraderModel] = useState('gpt-5-mini');
   const [savingAi, setSavingAi] = useState(false);
 
   const navigate = useNavigate();
@@ -121,6 +122,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
       setOpenAiKey(res.settings.openai_api_key || '');
       setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
+      setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5-mini');
       setMockLimits(readLimits(res.settings));
     } catch {
       // Fallback
@@ -133,6 +135,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       const payload: any = {
         ai_enabled: aiEnabled,
         openai_model: openAiModel,
+        openai_grader_model: openAiGraderModel,
       };
       if (openAiKey && !openAiKey.includes('…') && !openAiKey.includes('•')) {
         payload.openai_api_key = openAiKey;
@@ -142,6 +145,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
         setOpenAiKey(res.settings.openai_api_key || '');
         setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
+        setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5-mini');
       }
       showToast("AI Partner & Examiner sozlamalari muvaffaqiyatli saqlandi!");
     } catch (err: any) {
@@ -629,7 +633,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">OpenAI API Key (sk-...):</label>
                 <Input
@@ -641,12 +645,22 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">OpenAI Model:</label>
+                <label className="text-xs font-medium text-muted-foreground block mb-1">Chat Model (Suhbat):</label>
                 <Input
                   type="text"
                   placeholder="gpt-4o-mini"
                   value={openAiModel}
                   onChange={(e) => setOpenAiModel(e.target.value)}
+                  className="h-9 text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground block mb-1">Grader Model (Baholash):</label>
+                <Input
+                  type="text"
+                  placeholder="gpt-5-mini"
+                  value={openAiGraderModel}
+                  onChange={(e) => setOpenAiGraderModel(e.target.value)}
                   className="h-9 text-xs font-mono"
                 />
               </div>
