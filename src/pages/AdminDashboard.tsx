@@ -14,6 +14,7 @@ import {
   Sparkles,
   Zap,
   Sliders,
+  GraduationCap,
 } from 'lucide-react';
 import {
   getAdminStats,
@@ -27,6 +28,32 @@ import { Input } from '../components/ui/input';
 
 interface AdminDashboardProps {
   secret: string;
+}
+
+const MOCK_LIMIT_KEYS = [
+  'ielts_free_trial',
+  'ielts_premium_daily_limit',
+  'cefr_free_trial',
+  'cefr_premium_daily_limit',
+] as const;
+
+type MockLimits = Record<(typeof MOCK_LIMIT_KEYS)[number], number>;
+
+const MOCK_LIMIT_FIELDS: Array<{ key: keyof MockLimits; label: string; hint: string }> = [
+  { key: 'ielts_free_trial', label: 'IELTS — bepul sinov', hint: 'Bir martalik, yangilanmaydi' },
+  { key: 'ielts_premium_daily_limit', label: 'IELTS — premium kunlik', hint: 'Har kuni yangilanadi' },
+  { key: 'cefr_free_trial', label: 'CEFR — bepul sinov', hint: 'Bir martalik, yangilanmaydi' },
+  { key: 'cefr_premium_daily_limit', label: 'CEFR — premium kunlik', hint: 'Har kuni yangilanadi' },
+];
+
+/** Settings arrive as strings and a blank input yields NaN — neither may reach the API. */
+function readLimits(settings: Record<string, any>): MockLimits {
+  const out = {} as MockLimits;
+  for (const key of MOCK_LIMIT_KEYS) {
+    const n = parseInt(String(settings?.[key] ?? ''), 10);
+    out[key] = Number.isNaN(n) ? 3 : n;
+  }
+  return out;
 }
 
 export default function AdminDashboard({ secret }: AdminDashboardProps) {
@@ -45,6 +72,15 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   const [savingHour, setSavingHour] = useState(false);
   const [freeMinutes, setFreeMinutes] = useState<number>(10);
   const [savingFree, setSavingFree] = useState(false);
+  // Mock exam quotas. The "free" numbers are a one-off trial that never refills; the
+  // premium ones reset every day at Tashkent midnight.
+  const [mockLimits, setMockLimits] = useState<MockLimits>({
+    ielts_free_trial: 3,
+    ielts_premium_daily_limit: 3,
+    cefr_free_trial: 3,
+    cefr_premium_daily_limit: 3,
+  });
+  const [savingMock, setSavingMock] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // AI Settings State
@@ -85,6 +121,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
       setOpenAiKey(res.settings.openai_api_key || '');
       setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
+      setMockLimits(readLimits(res.settings));
     } catch {
       // Fallback
     }
@@ -155,6 +192,21 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       showToast('Saqlashda xatolik.');
     } finally {
       setSavingFree(false);
+    }
+  }
+
+  async function saveMockLimits() {
+    setSavingMock(true);
+    try {
+      const res = await updateAdminSettings(secret, mockLimits);
+      // Echo back what the server stored, so a value it clamped or rejected does not
+      // linger in the inputs looking saved.
+      if (res.settings) setMockLimits(readLimits(res.settings));
+      showToast('Mock imtihon limitlari saqlandi.');
+    } catch (err: any) {
+      showToast(err?.response?.data?.error || 'Limitlarni saqlashda xatolik.');
+    } finally {
+      setSavingMock(false);
     }
   }
 
@@ -467,6 +519,56 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           </CardContent>
         </Card>
       </div>
+
+      {/* Mock Exam Quota Card */}
+      <Card className="glass-panel border-border/80">
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <GraduationCap className="h-5 w-5 text-sky-400" />
+            <div>
+              <CardTitle className="text-base font-bold">Mock Imtihon Limitlari</CardTitle>
+              <CardDescription className="text-xs">
+                IELTS va CEFR mock imtihonlari uchun nechta urinish berilishini belgilang (0-50).
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {MOCK_LIMIT_FIELDS.map((field) => (
+              <div key={field.key}>
+                <label className="text-xs font-medium text-muted-foreground block mb-1">
+                  {field.label}
+                </label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={50}
+                    value={mockLimits[field.key]}
+                    onChange={(e) =>
+                      setMockLimits((prev) => ({
+                        ...prev,
+                        [field.key]: parseInt(e.target.value, 10) || 0,
+                      }))
+                    }
+                    className="w-24 text-sm font-semibold"
+                  />
+                  <span className="text-[11px] text-muted-foreground font-medium">
+                    ta &middot; {field.hint}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-2 border-t border-border/50">
+            <Button size="sm" disabled={savingMock} onClick={saveMockLimits}>
+              {savingMock ? 'Saqlanmoqda...' : 'Saqlash'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* AI Partner & Examiner Settings Card */}
       <Card className="glass-panel border-emerald-500/30">

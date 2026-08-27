@@ -40,6 +40,8 @@ export interface AdminSettings {
   prime_time_hour: number;
   ielts_free_trial?: number;
   ielts_premium_daily_limit?: number;
+  cefr_free_trial?: number;
+  cefr_premium_daily_limit?: number;
 }
 
 export interface AdminReview {
