@@ -109,6 +109,7 @@ function AdminInner() {
   const [verifying, setVerifying] = useState(false);
   const [profileDropdown, setProfileDropdown] = useState(false);
   const [openReportsCount, setOpenReportsCount] = useState<number>(0);
+  const [pendingListingsCount, setPendingListingsCount] = useState<number>(0);
 
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
@@ -121,14 +122,22 @@ function AdminInner() {
     }
   }, [secret]);
 
+  /** Sidebar badges — the two queues a moderator is expected to drain. */
+  function applyStatCounts(res: any) {
+    if (res?.stats?.openReports !== undefined) {
+      setOpenReportsCount(res.stats.openReports);
+    }
+    if (res?.stats?.pendingListings !== undefined) {
+      setPendingListingsCount(res.stats.pendingListings);
+    }
+  }
+
   async function verifySecret(sec: string) {
     setVerifying(true);
     try {
       const res = await getAdminStats(sec);
       setIsLoggedIn(true);
-      if (res?.stats?.openReports !== undefined) {
-        setOpenReportsCount(res.stats.openReports);
-      }
+      applyStatCounts(res);
     } catch (err) {
       console.error('Admin token verification failed:', err);
       setIsLoggedIn(false);
@@ -157,9 +166,7 @@ function AdminInner() {
       const res = await getAdminStats(token);
       setSecret(token);
       setIsLoggedIn(true);
-      if (res?.stats?.openReports !== undefined) {
-        setOpenReportsCount(res.stats.openReports);
-      }
+      applyStatCounts(res);
       storeToken(token);
     } catch (err: any) {
       console.error('Login error:', err);
@@ -252,7 +259,12 @@ function AdminInner() {
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.key;
-            const isReports = item.key === 'reports';
+            const badgeCount =
+              item.key === 'reports'
+                ? openReportsCount
+                : item.key === 'listings'
+                  ? pendingListingsCount
+                  : 0;
             return (
               <button
                 key={item.key}
@@ -270,13 +282,13 @@ function AdminInner() {
                   <Icon className={`h-4 w-4 ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
                   <span>{item.label}</span>
                 </div>
-                {isReports && openReportsCount > 0 && (
+                {badgeCount > 0 && (
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
                     isActive
                       ? 'bg-destructive text-destructive-foreground'
                       : 'bg-destructive/20 text-destructive border border-destructive/30'
                   }`}>
-                    {openReportsCount}
+                    {badgeCount}
                   </span>
                 )}
               </button>

@@ -4,6 +4,11 @@
 
 @layer base {
   :root {
+    /* This panel is dark-only, and the browser has to be told so or it draws every
+       native control — the filter selects, their dropdown panels, scrollbars, date
+       inputs — in its light default, pale and near-unreadable on these surfaces. */
+    color-scheme: dark;
+
     --background: 224 71% 4%;
     --foreground: 213 31% 96%;
     --card: 224 71% 6%;
@@ -76,4 +81,22 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
+}
+
+@layer base {
+  /* iOS Safari draws a <select> as a native button and ignores background-color
+     entirely, so the appearance is dropped and the chevron redrawn. */
+  select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%2394A3B8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+  }
+  select option {
+    background-color: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+  }
 }
