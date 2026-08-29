@@ -147,3 +147,49 @@ export const deleteAdminUser = (token: string, telegramId: string | number) =>
   axios
     .delete(`${BASE_URL}/admin/users/${telegramId}`, { headers: headers(token) })
     .then((r) => r.data);
+
+// ─── Admin Partner Listings Moderation ───────────────────────────────────────
+export const getAdminListings = (
+  token: string,
+  status = 'all',
+  type = 'all',
+  search = '',
+  page = 1,
+  limit = 15
+) =>
+  axios
+    .get(
+      `${BASE_URL}/admin/listings?status=${status}&type=${type}&search=${encodeURIComponent(search)}&page=${page}&limit=${limit}`,
+      { headers: headers(token) }
+    )
+    .then((r) => r.data);
+
+export const updateAdminListingStatus = (
+  token: string,
+  id: string,
+  status: 'approved' | 'rejected',
+  adminNote?: string
+) =>
+  axios
+    .patch(
+      `${BASE_URL}/admin/listings/${id}/status`,
+      { status, adminNote },
+      { headers: headers(token) }
+    )
+    .then((r) => r.data);
+
+export const toggleAdminListingActive = (token: string, id: string) =>
+  axios
+    .patch(`${BASE_URL}/admin/listings/${id}/toggle-active`, {}, { headers: headers(token) })
+    .then((r) => r.data);
+
+export const updateAdminListing = (token: string, id: string, body: Record<string, any>) =>
+  axios
+    .put(`${BASE_URL}/admin/listings/${id}`, body, { headers: headers(token) })
+    .then((r) => r.data);
+
+export const deleteAdminListing = (token: string, id: string) =>
+  axios
+    .delete(`${BASE_URL}/admin/listings/${id}`, { headers: headers(token) })
+    .then((r) => r.data);
+
