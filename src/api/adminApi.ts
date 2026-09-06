@@ -91,13 +91,40 @@ export const endAdminSession = (token: string, sessionId: number | string) =>
     .post(`${BASE_URL}/admin/sessions/${sessionId}/end`, {}, { headers: headers(token) })
     .then((r) => r.data);
 
-export const sendAdminBroadcast = (token: string, messageText: string, parseMode = 'HTML') =>
+/**
+ * Progress of a broadcast. Sending is a background job on the server — a run to a few
+ * thousand chats takes minutes at a rate Telegram accepts — so the panel starts it and
+ * then polls this shape until `state` is no longer 'running'.
+ */
+export interface BroadcastJob {
+  id: string;
+  state: 'running' | 'completed' | 'failed';
+  total: number;
+  processed: number;
+  succeeded: number;
+  failed: number;
+  startedAt: string;
+  finishedAt: string | null;
+  error: string | null;
+}
+
+/** Queues the broadcast. Resolves as soon as the job is accepted, not when it is sent. */
+export const sendAdminBroadcast = (
+  token: string,
+  messageText: string,
+  parseMode = 'HTML'
+): Promise<{ success: boolean; job: BroadcastJob }> =>
   axios
     .post(
       `${BASE_URL}/admin/broadcast`,
       { message: messageText, parseMode },
       { headers: headers(token) }
     )
+    .then((r) => r.data);
+
+export const getAdminBroadcastStatus = (token: string): Promise<{ job: BroadcastJob | null }> =>
+  axios
+    .get(`${BASE_URL}/admin/broadcast/status`, { headers: headers(token) })
     .then((r) => r.data);
 
 export const getAdminReviews = (token: string, page = 1, limit = 10) =>

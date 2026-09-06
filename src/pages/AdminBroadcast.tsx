@@ -1,12 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Send, Eye, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Send, Eye, AlertTriangle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import ReactQuill from 'react-quill-new';
 import DOMPurify from 'dompurify';
 import 'react-quill-new/dist/quill.snow.css';
-import { sendAdminBroadcast } from '../api/adminApi';
+import { sendAdminBroadcast, getAdminBroadcastStatus, type BroadcastJob } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
@@ -108,12 +108,12 @@ export function convertQuillHtmlToTelegramHtml(html: string): string {
 export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
   const [loading, setLoading] = useState(false);
   const [textValue, setTextValue] = useState('');
-  const [successModal, setSuccessModal] = useState<{
-    open: boolean;
-    total: number;
-    succeeded: number;
-    failed: number;
-  }>({ open: false, total: 0, succeeded: 0, failed: 0 });
+  /** The running or last-finished job. Drives the progress dialog. */
+  const [job, setJob] = useState<BroadcastJob | null>(null);
+  const [resultOpen, setResultOpen] = useState(false);
+  /** Set when starting failed outright — previously this was only console.error'd, so
+   *  a rejected broadcast looked identical to one that had not been pressed. */
+  const [startError, setStartError] = useState<string | null>(null);
 
   const quillRef = useRef<any>(null);
 
@@ -180,6 +180,57 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
     });
   }
 
+  const isRunning = job?.state === 'running';
+
+  /**
+   * Picks up a broadcast that is already in flight.
+   *
+   * The job lives on the server, so reloading the panel — or opening it on another
+   * machine — must show the run in progress rather than an idle form that invites a
+   * second send of the same message.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    getAdminBroadcastStatus(secret)
+      .then(({ job: existing }) => {
+        if (cancelled || !existing) return;
+        setJob(existing);
+        if (existing.state === 'running') setResultOpen(true);
+      })
+      .catch(() => {
+        /* No running job is the normal case; nothing to report. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [secret]);
+
+  useEffect(() => {
+    if (!isRunning) return;
+
+    let cancelled = false;
+    const id = window.setInterval(async () => {
+      try {
+        const { job: latest } = await getAdminBroadcastStatus(secret);
+        if (!cancelled && latest) setJob(latest);
+      } catch {
+        /* A dropped poll is not a failed broadcast — the next tick retries. */
+      }
+    }, 2000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [isRunning, secret]);
+
+  const dismissResult = useCallback(() => {
+    // A run still in flight keeps its dialog: closing it would hide the only progress
+    // indicator there is.
+    if (job?.state === 'running') return;
+    setResultOpen(false);
+  }, [job?.state]);
+
   async function handleFinish(data: BroadcastFormData) {
     const telegramHtml = convertQuillHtmlToTelegramHtml(data.messageText);
 
@@ -188,18 +239,21 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
     }
 
     setLoading(true);
+    setStartError(null);
     try {
       const res = await sendAdminBroadcast(secret, telegramHtml, 'HTML');
-      setSuccessModal({
-        open: true,
-        total: res.total,
-        succeeded: res.succeeded,
-        failed: res.failed,
-      });
+      setJob(res.job);
+      setResultOpen(true);
       reset();
       setTextValue('');
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const status = err?.response?.status;
+      setStartError(
+        status === 409
+          ? 'Hozir boshqa e\'lon tarqatilmoqda. U tugagach qayta urinib ko\'ring.'
+          : err?.response?.data?.error ||
+              'E\'lonni boshlab bo\'lmadi. Internet aloqasini tekshirib, qayta urinib ko\'ring.'
+      );
     } finally {
       setLoading(false);
     }
@@ -243,14 +297,42 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                   />
                 </div>
                 {errors.messageText && (
-                  <p className="text-xs text-destructive">{errors.messageText.message}</p>
+                  <p className="text-xs text-destructive" role="alert">
+                    {errors.messageText.message}
+                  </p>
                 )}
               </div>
 
-              <div className="pt-2 text-right">
-                <Button type="submit" disabled={loading} size="lg">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-                  Barchaga yuborish
+              {startError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{startError}</span>
+                </div>
+              )}
+
+              <div className="flex flex-col-reverse items-stretch gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
+                {isRunning && (
+                  <button
+                    type="button"
+                    onClick={() => setResultOpen(true)}
+                    className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                  >
+                    Joriy tarqatishni ko'rish
+                  </button>
+                )}
+                {/* Disabled while a run is in flight: the server rejects a second
+                    broadcast with 409, and an enabled button invites the operator to
+                    try anyway. */}
+                <Button type="submit" disabled={loading || isRunning} size="lg">
+                  {loading || isRunning ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" aria-hidden="true" />
+                  ) : (
+                    <Send className="h-4 w-4 mr-2" aria-hidden="true" />
+                  )}
+                  {isRunning ? 'Tarqatilmoqda…' : 'Barchaga yuborish'}
                 </Button>
               </div>
             </form>
@@ -286,22 +368,76 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
         </Card>
       </div>
 
-      {/* Success Result Modal */}
-      <Dialog open={successModal.open} onOpenChange={(v) => setSuccessModal((prev) => ({ ...prev, open: v }))}>
+      {/* Broadcast progress / result */}
+      <Dialog open={resultOpen} onOpenChange={(v) => (v ? setResultOpen(true) : dismissResult())}>
         <DialogHeader>
-          <div className="flex items-center gap-2 text-emerald-400">
-            <CheckCircle2 className="h-6 w-6" />
-            <DialogTitle>E'lon muvaffaqiyatli tarqatildi!</DialogTitle>
-          </div>
-          <DialogDescription className="pt-2 space-y-1">
-            <p>Jami foydalanuvchilar: <strong className="text-foreground">{successModal.total}</strong></p>
-            <p>Muvaffaqiyatli yetkazildi: <strong className="text-emerald-400">{successModal.succeeded}</strong></p>
-            <p>Etib bormadi: <strong className="text-destructive">{successModal.failed}</strong></p>
+          {job?.state === 'running' && (
+            <div className="flex items-center gap-2 text-primary">
+              <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+              <DialogTitle>E'lon tarqatilmoqda…</DialogTitle>
+            </div>
+          )}
+          {job?.state === 'completed' && (
+            <div className="flex items-center gap-2 text-emerald-400">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+              <DialogTitle>E'lon tarqatildi</DialogTitle>
+            </div>
+          )}
+          {job?.state === 'failed' && (
+            <div className="flex items-center gap-2 text-destructive">
+              <XCircle className="h-6 w-6" aria-hidden="true" />
+              <DialogTitle>E'lon to'liq tarqatilmadi</DialogTitle>
+            </div>
+          )}
+
+          <DialogDescription className="pt-3 space-y-3">
+            {job && (
+              <>
+                <div
+                  className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={job.total}
+                  aria-valuenow={job.processed}
+                  aria-label="E'lon tarqatish jarayoni"
+                >
+                  <div
+                    className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+                    style={{
+                      width: `${job.total > 0 ? Math.min(100, (job.processed / job.total) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <p>
+                    Yuborildi:{' '}
+                    <strong className="text-foreground">
+                      {job.processed} / {job.total}
+                    </strong>
+                  </p>
+                  <p>
+                    Yetkazildi: <strong className="text-emerald-400">{job.succeeded}</strong>
+                  </p>
+                  <p>
+                    Yetib bormadi: <strong className="text-destructive">{job.failed}</strong>
+                  </p>
+                </div>
+
+                {job.state === 'running' && (
+                  <p className="text-xs text-muted-foreground">
+                    Telegram limitidan oshib ketmaslik uchun sekundiga 20 tadan
+                    yuborilmoqda. Bu oynani yopsangiz ham tarqatish davom etadi.
+                  </p>
+                )}
+                {job.error && <p className="text-xs text-destructive">{job.error}</p>}
+              </>
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button onClick={() => setSuccessModal((prev) => ({ ...prev, open: false }))}>
-            Yopish
+          <Button onClick={dismissResult} disabled={job?.state === 'running'}>
+            {job?.state === 'running' ? 'Tarqatilmoqda…' : 'Yopish'}
           </Button>
         </DialogFooter>
       </Dialog>
