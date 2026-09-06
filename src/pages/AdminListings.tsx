@@ -641,12 +641,12 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1">
-                Rad etish sababi (Foydalanuvchi ko'radi):
+                Rad etish sababi — INGLIZ TILIDA yozing (foydalanuvchi ilovada shu matnni ko'radi):
               </label>
               <textarea
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Masalan: E'lon matnida taqiqlangan so'zlar yoki kontaktsiz ma'lumot ko'rsatilgan..."
+                placeholder="For example: Please add your Telegram username so people can contact you."
                 className="w-full h-24 p-3 text-xs bg-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
               />
             </div>
@@ -769,12 +769,12 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               </div>
 
               <div>
-                <label className="block font-semibold text-foreground mb-1">Admin Izohi (Note):</label>
+                <label className="block font-semibold text-foreground mb-1">Admin Izohi — ingliz tilida (foydalanuvchi ko'radi):</label>
                 <input
                   type="text"
                   value={editForm.adminNote}
                   onChange={(e) => setEditForm({ ...editForm, adminNote: e.target.value })}
-                  placeholder="Moderator izohi..."
+                  placeholder="Moderator note, in English…"
                   className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
                 />
               </div>
