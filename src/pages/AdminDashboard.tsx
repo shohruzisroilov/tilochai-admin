@@ -15,6 +15,7 @@ import {
   Zap,
   Sliders,
   GraduationCap,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   getAdminStats,
@@ -68,8 +69,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     paymentsTotal: 0,
   });
   const [loading, setLoading] = useState(false);
-  const [primeHour, setPrimeHour] = useState<number>(20);
-  const [savingHour, setSavingHour] = useState(false);
   const [freeMinutes, setFreeMinutes] = useState<number>(10);
   const [savingFree, setSavingFree] = useState(false);
   // Mock exam quotas. The "free" numbers are a one-off trial that never refills; the
@@ -117,7 +116,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   async function fetchSettings() {
     try {
       const res = await getAdminSettings(secret);
-      setPrimeHour(parseInt(res.settings.prime_time_hour || '20', 10));
       setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '10', 10));
       setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
       setOpenAiKey(res.settings.openai_api_key || '');
@@ -179,18 +177,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     }
   }
 
-  async function saveHour(h: number) {
-    setSavingHour(true);
-    try {
-      await updateAdminSettings(secret, { prime_time_hour: h });
-      setPrimeHour(h);
-      showToast(`Prime time ${String(h).padStart(2, '0')}:00 ga o'rnatildi`);
-    } catch {
-      showToast('Saqlashda xatolik.');
-    } finally {
-      setSavingHour(false);
-    }
-  }
+
 
   async function saveFreeMinutes(val: number) {
     setSavingFree(true);
@@ -375,36 +362,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
             </p>
           </CardContent>
         </Card>
-
-        {/* System Prime Time */}
-        <Card className="glass-card hover:border-primary/50 transition-all">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Prime Time Soati</CardTitle>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/30 text-primary">
-              <Clock className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div className="text-3xl font-black tracking-tight text-foreground">
-              {String(primeHour).padStart(2, '0')}:00
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={primeHour}
-                onChange={(e) => saveHour(parseInt(e.target.value, 10))}
-                disabled={savingHour}
-                className="h-7 rounded-lg border border-border bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                {Array.from({ length: 24 }, (_, h) => (
-                  <option key={h} value={h}>
-                    {String(h).padStart(2, '0')}:00
-                  </option>
-                ))}
-              </select>
-              <span className="text-[11px] text-muted-foreground font-medium">Toshkent vaqti</span>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Quick Controls Section */}
@@ -530,149 +487,36 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
       </div>
 
-      {/* Mock Exam Quota Card */}
-      <Card className="glass-panel border-border/80">
+      {/* 100% Bepul Platforma Holati */}
+      <Card className="glass-panel border-emerald-500/40 bg-emerald-500/5">
         <CardHeader>
           <div className="flex items-center gap-2.5">
-            <GraduationCap className="h-5 w-5 text-sky-400" />
+            <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
             <div>
-              <CardTitle className="text-base font-bold">Mock Imtihon Limitlari</CardTitle>
+              <CardTitle className="text-base font-bold text-emerald-400">100% Bepul Platforma Rejimi Faol</CardTitle>
               <CardDescription className="text-xs">
-                IELTS va CEFR mock imtihonlari uchun nechta urinish berilishini belgilang (0-50).
+                AI xarajatlarini bartaraf etish uchun barcha pullik sun'iy intellekt (AI) xizmatlari olib tashlangan. Suhbatdosh barcha userlar uchun to'liq bepul ishlamoqda.
               </CardDescription>
             </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {MOCK_LIMIT_FIELDS.map((field) => (
-              <div key={field.key}>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">
-                  {field.label}
-                </label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    min={0}
-                    max={50}
-                    value={mockLimits[field.key]}
-                    onChange={(e) =>
-                      setMockLimits((prev) => ({
-                        ...prev,
-                        [field.key]: parseInt(e.target.value, 10) || 0,
-                      }))
-                    }
-                    className="w-24 text-sm font-semibold"
-                  />
-                  <span className="text-[11px] text-muted-foreground font-medium">
-                    ta &middot; {field.hint}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-2 border-t border-border/50">
-            <Button size="sm" disabled={savingMock} onClick={saveMockLimits}>
-              {savingMock ? 'Saqlanmoqda...' : 'Saqlash'}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* AI Partner & Examiner Settings Card */}
-      <Card className="glass-panel border-emerald-500/30">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div>
-                <CardTitle className="text-base font-bold">AI Speaking Partner & Examiner Sozlamalari</CardTitle>
-                <CardDescription className="text-xs">
-                  AI Partner, IELTS va CEFR baholash — hammasi bitta OpenAI kaliti orqali ishlaydi.
-                </CardDescription>
-              </div>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3 rounded-lg bg-background/50 border border-border/50">
+              <span className="font-bold text-foreground block mb-0.5">Jonli Ovozli Suhbatlar</span>
+              <span className="text-emerald-400 font-semibold">100% Bepul &amp; Cheksiz</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" className="border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 font-bold" disabled={testingAi} onClick={handleTestAi}>
-                {testingAi ? 'Tekshirilmoqda...' : '🧪 Ulanishni Sinash'}
-              </Button>
-              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold" disabled={savingAi} onClick={saveAiSettings}>
-                {savingAi ? 'Saqlanmoqda...' : 'AI Sozlamalarini Saqlash'}
-              </Button>
+            <div className="p-3 rounded-lg bg-background/50 border border-border/50">
+              <span className="font-bold text-foreground block mb-0.5">Sheriklar &amp; E'lonlar</span>
+              <span className="text-emerald-400 font-semibold">Erkin &amp; Cheklovlarsiz</span>
+            </div>
+            <div className="p-3 rounded-lg bg-background/50 border border-border/50">
+              <span className="font-bold text-foreground block mb-0.5">AI Xarajatlari</span>
+              <span className="text-sky-400 font-semibold">$0.00 (Butunlay o'chirilgan)</span>
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* AI Feature Master Switch & Provider Selector */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-border/50">
-            <div>
-              <label className="text-xs font-bold text-muted-foreground block mb-1.5">AI Xizmatlari Holati (Master Switch):</label>
-              <select
-                value={aiEnabled}
-                onChange={(e) => setAiEnabled(e.target.value as any)}
-                className={`w-full h-9 rounded-xl border font-bold px-3 text-xs focus:outline-none focus:ring-1 ${
-                  aiEnabled === 'true'
-                    ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 focus:ring-emerald-500'
-                    : 'border-rose-500/50 bg-rose-500/10 text-rose-400 focus:ring-rose-500'
-                }`}
-              >
-                <option value="true" className="bg-background text-foreground font-semibold">🟢 Yoqilgan (Active)</option>
-                <option value="false" className="bg-background text-foreground font-semibold">🔴 O'chirilgan (Disabled)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* OpenAI Settings Block */}
-          <div className="space-y-3 p-4 rounded-xl bg-background/50 border border-border/60">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">OpenAI Sozlamalari</h4>
-              {openAiKey ? (
-                <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  ✓ Kalit saqlangan ({openAiKey.slice(0, 10)}...)
-                </span>
-              ) : (
-                <span className="text-[11px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                  Kalit kiritilmagan
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">OpenAI API Key (sk-...):</label>
-                <Input
-                  type="password"
-                  placeholder="sk-proj-..."
-                  value={openAiKey}
-                  onChange={(e) => setOpenAiKey(e.target.value)}
-                  className="h-9 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">Chat Model (Suhbat):</label>
-                <Input
-                  type="text"
-                  placeholder="gpt-4o-mini"
-                  value={openAiModel}
-                  onChange={(e) => setOpenAiModel(e.target.value)}
-                  className="h-9 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">Grader Model (Baholash):</label>
-                <Input
-                  type="text"
-                  placeholder="gpt-5.5"
-                  value={openAiGraderModel}
-                  onChange={(e) => setOpenAiGraderModel(e.target.value)}
-                  className="h-9 text-xs font-mono"
-                />
-              </div>
-            </div>
-          </div>
-
         </CardContent>
       </Card>
     </div>

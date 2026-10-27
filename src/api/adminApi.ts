@@ -108,19 +108,29 @@ export interface BroadcastJob {
   error: string | null;
 }
 
+export interface SendBroadcastPayload {
+  message: string;
+  parseMode?: string;
+  buttonText?: string;
+  buttonUrl?: string;
+  disableNotification?: boolean;
+}
+
 /** Queues the broadcast. Resolves as soon as the job is accepted, not when it is sent. */
 export const sendAdminBroadcast = (
   token: string,
-  messageText: string,
+  payloadOrMessage: string | SendBroadcastPayload,
   parseMode = 'HTML'
-): Promise<{ success: boolean; job: BroadcastJob }> =>
-  axios
-    .post(
-      `${BASE_URL}/admin/broadcast`,
-      { message: messageText, parseMode },
-      { headers: headers(token) }
-    )
+): Promise<{ success: boolean; job: BroadcastJob }> => {
+  const body =
+    typeof payloadOrMessage === 'string'
+      ? { message: payloadOrMessage, parseMode }
+      : payloadOrMessage;
+
+  return axios
+    .post(`${BASE_URL}/admin/broadcast`, body, { headers: headers(token) })
     .then((r) => r.data);
+};
 
 export const getAdminBroadcastStatus = (token: string): Promise<{ job: BroadcastJob | null }> =>
   axios
