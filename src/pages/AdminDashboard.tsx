@@ -21,7 +21,6 @@ import {
   getAdminStats,
   getAdminSettings,
   updateAdminSettings,
-  testAdminAiKey,
 } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -29,32 +28,6 @@ import { Input } from '../components/ui/input';
 
 interface AdminDashboardProps {
   secret: string;
-}
-
-const MOCK_LIMIT_KEYS = [
-  'ielts_free_trial',
-  'ielts_premium_daily_limit',
-  'cefr_free_trial',
-  'cefr_premium_daily_limit',
-] as const;
-
-type MockLimits = Record<(typeof MOCK_LIMIT_KEYS)[number], number>;
-
-const MOCK_LIMIT_FIELDS: Array<{ key: keyof MockLimits; label: string; hint: string }> = [
-  { key: 'ielts_free_trial', label: 'IELTS — bepul sinov', hint: 'Bir martalik, yangilanmaydi' },
-  { key: 'ielts_premium_daily_limit', label: 'IELTS — premium kunlik', hint: 'Har kuni yangilanadi' },
-  { key: 'cefr_free_trial', label: 'CEFR — bepul sinov', hint: 'Bir martalik, yangilanmaydi' },
-  { key: 'cefr_premium_daily_limit', label: 'CEFR — premium kunlik', hint: 'Har kuni yangilanadi' },
-];
-
-/** Settings arrive as strings and a blank input yields NaN — neither may reach the API. */
-function readLimits(settings: Record<string, any>): MockLimits {
-  const out = {} as MockLimits;
-  for (const key of MOCK_LIMIT_KEYS) {
-    const n = parseInt(String(settings?.[key] ?? ''), 10);
-    out[key] = Number.isNaN(n) ? 3 : n;
-  }
-  return out;
 }
 
 export default function AdminDashboard({ secret }: AdminDashboardProps) {
@@ -71,23 +44,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   const [loading, setLoading] = useState(false);
   const [freeMinutes, setFreeMinutes] = useState<number>(10);
   const [savingFree, setSavingFree] = useState(false);
-  // Mock exam quotas. The "free" numbers are a one-off trial that never refills; the
-  // premium ones reset every day at Tashkent midnight.
-  const [mockLimits, setMockLimits] = useState<MockLimits>({
-    ielts_free_trial: 3,
-    ielts_premium_daily_limit: 3,
-    cefr_free_trial: 3,
-    cefr_premium_daily_limit: 3,
-  });
-  const [savingMock, setSavingMock] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // AI Settings State
-  const [aiEnabled, setAiEnabled] = useState<'true' | 'false'>('true');
-  const [openAiKey, setOpenAiKey] = useState('');
-  const [openAiModel, setOpenAiModel] = useState('gpt-4o-mini');
-  const [openAiGraderModel, setOpenAiGraderModel] = useState('gpt-5.5');
-  const [savingAi, setSavingAi] = useState(false);
 
   const navigate = useNavigate();
 
@@ -117,67 +74,10 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     try {
       const res = await getAdminSettings(secret);
       setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '10', 10));
-      setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
-      setOpenAiKey(res.settings.openai_api_key || '');
-      setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
-      setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5.5');
-      setMockLimits(readLimits(res.settings));
     } catch {
       // Fallback
     }
   }
-
-  async function saveAiSettings() {
-    setSavingAi(true);
-    try {
-      const payload: any = {
-        ai_enabled: aiEnabled,
-        openai_model: openAiModel,
-        openai_grader_model: openAiGraderModel,
-      };
-      if (openAiKey && !openAiKey.includes('…') && !openAiKey.includes('•')) {
-        payload.openai_api_key = openAiKey;
-      }
-      const res = await updateAdminSettings(secret, payload);
-      if (res.settings) {
-        setAiEnabled(res.settings.ai_enabled === 'false' ? 'false' : 'true');
-        setOpenAiKey(res.settings.openai_api_key || '');
-        setOpenAiModel(res.settings.openai_model || 'gpt-4o-mini');
-        setOpenAiGraderModel(res.settings.openai_grader_model || 'gpt-5.5');
-      }
-      showToast("AI Partner & Examiner sozlamalari muvaffaqiyatli saqlandi!");
-    } catch (err: any) {
-      showToast(err?.response?.data?.error || err?.message || "AI sozlamalarini saqlashda xatolik.");
-    } finally {
-      setSavingAi(false);
-    }
-  }
-
-  const [testingAi, setTestingAi] = useState(false);
-
-  async function handleTestAi() {
-    setTestingAi(true);
-    try {
-      const res = await testAdminAiKey(secret);
-      if (res.ok) {
-        const info = res.graderModel ? `Chat: ${res.model}, Grader: ${res.graderModel}` : (res.model || 'OK');
-        if (res.warning) {
-          // Reachable key, unreachable grader: grading still runs, but scores worse.
-          showToast(`🟡 ${res.warning}`);
-        } else {
-          showToast(`🟢 AI Ulanish muvaffaqiyatli! (${info})`);
-        }
-      } else {
-        showToast(`🔴 ${res.error || 'AI ulanishida xatolik'}`);
-      }
-    } catch (err: any) {
-      showToast(`🔴 ${err?.response?.data?.error || err?.message || 'AI testida xatolik'}`);
-    } finally {
-      setTestingAi(false);
-    }
-  }
-
-
 
   async function saveFreeMinutes(val: number) {
     setSavingFree(true);
@@ -189,21 +89,6 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       showToast('Saqlashda xatolik.');
     } finally {
       setSavingFree(false);
-    }
-  }
-
-  async function saveMockLimits() {
-    setSavingMock(true);
-    try {
-      const res = await updateAdminSettings(secret, mockLimits);
-      // Echo back what the server stored, so a value it clamped or rejected does not
-      // linger in the inputs looking saved.
-      if (res.settings) setMockLimits(readLimits(res.settings));
-      showToast('Mock imtihon limitlari saqlandi.');
-    } catch (err: any) {
-      showToast(err?.response?.data?.error || 'Limitlarni saqlashda xatolik.');
-    } finally {
-      setSavingMock(false);
     }
   }
 
