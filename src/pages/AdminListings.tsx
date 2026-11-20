@@ -178,7 +178,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
     switch (type) {
       case 'partner':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent/15 text-accent border border-accent/30">
             👥 Partner kerak
           </span>
         );
@@ -498,7 +498,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 hover:bg-blue-500/25 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/30 text-accent hover:bg-accent/25 text-[11px] font-bold flex items-center gap-1 transition-colors"
                     >
                       <MessageSquare className="w-3 h-3" />
                       <span>{item.contactInfo}</span>

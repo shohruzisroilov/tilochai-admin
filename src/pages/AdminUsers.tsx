@@ -268,7 +268,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary/30 to-blue-600/20 border border-primary/30 flex items-center justify-center text-primary font-black text-sm flex-shrink-0 shadow-sm">
+                      <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary/30 to-accent/20 border border-primary/30 flex items-center justify-center text-primary font-black text-sm flex-shrink-0 shadow-sm">
                         {user.display_name?.[0]?.toUpperCase() || 'U'}
                       </div>
                       <div className="min-w-0">

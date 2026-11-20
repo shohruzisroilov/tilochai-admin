@@ -136,10 +136,10 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Users */}
-        <Card className="glass-card hover:border-blue-500/50 transition-all">
+        <Card className="glass-card hover:border-primary/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Jami a'zolar</CardTitle>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/30 text-primary">
               <Users className="h-4 w-4" />
             </div>
           </CardHeader>
@@ -326,7 +326,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
               className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
               onClick={() => navigate('/users')}
             >
-              <Users className="h-4 w-4 text-blue-400" />
+              <Users className="h-4 w-4 text-primary" />
               <div className="text-left">
                 <div className="text-xs font-bold">Foydalanuvchilar</div>
                 <div className="text-[10px] text-muted-foreground">A'zolarni boshqarish</div>

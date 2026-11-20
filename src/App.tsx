@@ -231,7 +231,7 @@ function AdminInner() {
         {/* Sidebar Header */}
         <div className="flex h-16 items-center justify-between border-b border-border/50 px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-blue-600/10 border border-primary/30 text-primary shadow-sm shadow-primary/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-accent/20 border border-primary/30 text-primary shadow-sm shadow-primary/20">
               <Rocket className="h-5 w-5" />
             </div>
             <div>
