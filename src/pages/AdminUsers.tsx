@@ -16,6 +16,7 @@ import {
   Copy,
   Check,
   Sparkles,
+  Ban,
 } from 'lucide-react';
 import {
   getAdminUsers,
@@ -23,6 +24,8 @@ import {
   revokeAdminPremium,
   resetAdminLimit,
   deleteAdminUser,
+  banAdminUser,
+  unbanAdminUser,
 } from '../api/adminApi';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
 import { Button } from '../components/ui/button';
@@ -138,6 +141,28 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Foydalanuvchini o'chirishda xatolik yuz berdi.");
+    }
+  }
+
+  async function handleBanUser(telegramId: string | number, name: string) {
+    if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni bloklash (ban qilish)ni tasdiqlaysizmi?`)) return;
+    try {
+      await banAdminUser(secret, telegramId);
+      showToast(`Foydalanuvchi (${name || telegramId}) bloklandi.`);
+      fetchUsers(page, pageSize, searchQuery, filterMode);
+    } catch {
+      showToast("Foydalanuvchini bloklashda xatolik yuz berdi.");
+    }
+  }
+
+  async function handleUnbanUser(telegramId: string | number, name: string) {
+    if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni bandan chiqarishni tasdiqlaysizmi?`)) return;
+    try {
+      await unbanAdminUser(secret, telegramId);
+      showToast(`Foydalanuvchi (${name || telegramId}) bandan chiqarildi.`);
+      fetchUsers(page, pageSize, searchQuery, filterMode);
+    } catch {
+      showToast("Bandan chiqarishda xatolik yuz berdi.");
     }
   }
 
@@ -331,6 +356,28 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                           title="Premium olib tashlash"
                         >
                           <UserX className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+
+                      {user.is_banned ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs text-emerald-400 hover:text-emerald-300 border-emerald-500/30"
+                          onClick={() => handleUnbanUser(user.telegram_id, user.display_name)}
+                          title="Bandan chiqarish"
+                        >
+                          <UserCheck className="h-3.5 w-3.5 mr-1" /> Unban
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs text-rose-400 hover:text-rose-300 border-rose-500/30"
+                          onClick={() => handleBanUser(user.telegram_id, user.display_name)}
+                          title="Foydalanuvchini ban qilish"
+                        >
+                          <Ban className="h-3.5 w-3.5 mr-1" /> Ban
                         </Button>
                       )}
 

@@ -108,7 +108,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
-                Suhbatdosh Boshqaruv Paneli
+                Tiloch AI Boshqaruv Paneli
               </h2>
               <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-400 border border-emerald-500/30">
                 v2.5 Active
@@ -382,7 +382,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
             <div>
               <CardTitle className="text-base font-bold text-emerald-400">100% Bepul Platforma Rejimi Faol</CardTitle>
               <CardDescription className="text-xs">
-                AI xarajatlarini bartaraf etish uchun barcha pullik sun'iy intellekt (AI) xizmatlari olib tashlangan. Suhbatdosh barcha userlar uchun to'liq bepul ishlamoqda.
+                AI xarajatlarini bartaraf etish uchun barcha pullik sun'iy intellekt (AI) xizmatlari olib tashlangan. Tiloch AI barcha userlar uchun to'liq bepul ishlamoqda.
               </CardDescription>
             </div>
           </div>

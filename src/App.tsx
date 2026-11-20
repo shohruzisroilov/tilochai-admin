@@ -236,7 +236,7 @@ function AdminInner() {
             </div>
             <div>
               <span className="font-extrabold tracking-tight text-base text-foreground bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">
-                Suhbatdosh
+                Tiloch AI
               </span>
               <span className="ml-1.5 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary border border-primary/30 uppercase">
                 Admin
@@ -356,7 +356,7 @@ function AdminInner() {
                   <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border/80 bg-card p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95">
                     <div className="px-3 py-2 border-b border-border/60 mb-1">
                       <p className="text-xs font-bold text-foreground">Administrator</p>
-                      <p className="text-[11px] text-muted-foreground">Suhbatdosh Dashboard</p>
+                      <p className="text-[11px] text-muted-foreground">Tiloch AI Dashboard</p>
                     </div>
                     <button
                       onClick={handleLogout}
