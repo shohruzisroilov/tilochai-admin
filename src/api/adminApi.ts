@@ -71,9 +71,13 @@ export const getAdminSessions = (token: string, page = 1, limit = 10) =>
     .get(`${BASE_URL}/admin/sessions?page=${page}&limit=${limit}`, { headers: headers(token) })
     .then((r) => r.data);
 
-export const grantAdminPremium = (token: string, telegramId: string | number, months: number) =>
+export const grantAdminPremium = (token: string, identifier: string | number, months: number, isUserId = false) =>
   axios
-    .post(`${BASE_URL}/admin/premium`, { telegram_id: telegramId, months }, { headers: headers(token) })
+    .post(
+      `${BASE_URL}/admin/premium`,
+      isUserId ? { user_id: String(identifier), months } : { telegram_id: identifier, months },
+      { headers: headers(token) }
+    )
     .then((r) => r.data);
 
 export const revokeAdminPremium = (token: string, telegramId: string | number) =>

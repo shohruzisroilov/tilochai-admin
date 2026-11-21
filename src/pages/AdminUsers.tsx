@@ -102,7 +102,9 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   async function handleGrantPremiumSubmit(data: PremiumFormData) {
     if (!selectedUserForPremium) return;
     try {
-      await grantAdminPremium(secret, selectedUserForPremium.telegram_id, data.months);
+      const isUuid = !selectedUserForPremium.telegram_id && selectedUserForPremium.id;
+      const targetId = selectedUserForPremium.telegram_id || selectedUserForPremium.id;
+      await grantAdminPremium(secret, targetId, data.months, Boolean(isUuid));
       showToast(`Foydalanuvchi ${selectedUserForPremium.display_name}ga ${data.months} oy premium berildi.`);
       setPremiumModalVisible(false);
       setSelectedUserForPremium(null);
@@ -184,7 +186,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Ism, username yoki Telegram ID..."
+                placeholder="Ism, username, Telegram ID yoki UUID..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="pl-9 bg-card/60"
@@ -239,7 +241,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
             <TableRow>
               <TableHead className="w-12 font-bold">№</TableHead>
               <TableHead className="font-bold">Foydalanuvchi</TableHead>
-              <TableHead className="font-bold">Telegram ID</TableHead>
+              <TableHead className="font-bold">Telegram / User ID</TableHead>
               <TableHead className="font-bold">Holati / Status</TableHead>
               <TableHead className="font-bold">Bugungi Vaqt</TableHead>
               <TableHead className="font-bold">Premium Tugashi</TableHead>
@@ -282,21 +284,45 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-1.5">
-                      <code className="text-xs bg-muted/80 px-2 py-0.5 rounded-lg font-mono text-foreground border border-border/60">
-                        {user.telegram_id}
-                      </code>
-                      <button
-                        onClick={() => copyToClipboard(user.telegram_id)}
-                        className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors"
-                        title="ID nusxalash"
-                      >
-                        {copiedId === user.telegram_id ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
+                    <div className="flex flex-col gap-1">
+                      {user.telegram_id && (
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] text-muted-foreground uppercase font-bold w-7">TG:</span>
+                          <code className="text-xs bg-muted/80 px-2 py-0.5 rounded-lg font-mono text-foreground border border-border/60">
+                            {user.telegram_id}
+                          </code>
+                          <button
+                            onClick={() => copyToClipboard(user.telegram_id)}
+                            className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors"
+                            title="Telegram ID nusxalash"
+                          >
+                            {copiedId === user.telegram_id ? (
+                              <Check className="h-3 w-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-3 w-3" />
+                            )}
+                          </button>
+                        </div>
+                      )}
+                      {user.id && (
+                        <div className="flex items-center gap-1.5" title={user.id}>
+                          <span className="text-[10px] text-muted-foreground uppercase font-bold w-7">UUID:</span>
+                          <code className="text-[11px] bg-muted/60 px-1.5 py-0.5 rounded font-mono text-muted-foreground border border-border/40 max-w-[150px] truncate">
+                            {user.id}
+                          </code>
+                          <button
+                            onClick={() => copyToClipboard(user.id)}
+                            className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors"
+                            title="UUID nusxalash"
+                          >
+                            {copiedId === user.id ? (
+                              <Check className="h-3 w-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-3 w-3" />
+                            )}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>
