@@ -90,6 +90,11 @@ export const resetAdminLimit = (token: string, telegramId: string | number) =>
     .post(`${BASE_URL}/admin/reset-limit`, { telegram_id: telegramId }, { headers: headers(token) })
     .then((r) => r.data);
 
+export const cleanupAdminBlockedUsers = (token: string) =>
+  axios
+    .post(`${BASE_URL}/admin/cleanup-blocked`, {}, { headers: headers(token) })
+    .then((r) => r.data);
+
 export const endAdminSession = (token: string, sessionId: number | string) =>
   axios
     .post(`${BASE_URL}/admin/sessions/${sessionId}/end`, {}, { headers: headers(token) })

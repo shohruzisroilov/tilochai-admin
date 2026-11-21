@@ -26,6 +26,7 @@ import {
   deleteAdminUser,
   banAdminUser,
   unbanAdminUser,
+  cleanupAdminBlockedUsers,
 } from '../api/adminApi';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
 import { Button } from '../components/ui/button';
@@ -168,6 +169,21 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     }
   }
 
+  async function handleCleanupBlocked() {
+    if (!window.confirm("Rostdan ham botni bloklagan barcha foydalanuvchilarni bazadan butunlay o'chirib tashlamoqchimisiz? Bu amalni ortga qaytarib bo'lmaydi.")) return;
+    try {
+      setLoading(true);
+      const res = await cleanupAdminBlockedUsers(secret);
+      showToast(res.message || `${res.count} ta foydalanuvchi tozalandi.`);
+      setPage(1);
+      fetchUsers(1, pageSize, searchQuery, filterMode);
+    } catch {
+      showToast("Bloklaganlarni tozalashda xatolik yuz berdi.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const totalPages = Math.ceil(total / pageSize) || 1;
 
   return (
@@ -228,10 +244,17 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
           </div>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => fetchUsers(page, pageSize, searchQuery, filterMode)} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-          Yangilash
-        </Button>
+        <div className="flex items-center gap-2">
+          {filterMode === 'blocked' && (
+            <Button variant="destructive" size="sm" onClick={handleCleanupBlocked} disabled={loading} className="font-semibold shadow-sm">
+              <Trash2 className="h-4 w-4 mr-1.5" /> Bloklaganlarni tozalash
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => fetchUsers(page, pageSize, searchQuery, filterMode)} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Yangilash
+          </Button>
+        </div>
       </div>
 
       {/* Table Card Container */}
