@@ -17,6 +17,7 @@ import {
   Activity,
   ShieldCheck,
   Megaphone,
+  Sliders,
 } from 'lucide-react';
 import { getAdminStats, adminLogin } from './api/adminApi';
 
@@ -28,6 +29,7 @@ import AdminBroadcast from './pages/AdminBroadcast';
 import AdminReviews from './pages/AdminReviews';
 import AdminReports from './pages/AdminReports';
 import AdminListings from './pages/AdminListings';
+import AdminSettings from './pages/AdminSettings';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +43,7 @@ const queryClient = new QueryClient({
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/', icon: BarChart3 },
+  { key: 'settings', label: 'Sozlamalar (AI & Limits)', path: '/settings', icon: Sliders },
   { key: 'listings', label: 'E\'lonlar Moderatsiyasi', path: '/listings', icon: Megaphone },
   { key: 'users', label: 'Foydalanuvchilar', path: '/users', icon: Users },
   { key: 'sessions', label: 'Suhbatlar Logi', path: '/sessions', icon: MessageSquare },
@@ -51,6 +54,7 @@ const NAV_ITEMS = [
 
 function getTabKeyFromPath(pathname: string): string {
   if (pathname === '/' || pathname === '') return 'dashboard';
+  if (pathname.startsWith('/settings')) return 'settings';
   if (pathname.startsWith('/listings')) return 'listings';
   if (pathname.startsWith('/users')) return 'users';
   if (pathname.startsWith('/sessions')) return 'sessions';
@@ -376,6 +380,7 @@ function AdminInner() {
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
           <Routes>
             <Route index element={<AdminDashboard secret={secret} />} />
+            <Route path="settings" element={<AdminSettings secret={secret} />} />
             <Route path="listings" element={<AdminListings secret={secret} />} />
             <Route path="users" element={<AdminUsers secret={secret} />} />
             <Route path="sessions" element={<AdminSessions secret={secret} />} />
