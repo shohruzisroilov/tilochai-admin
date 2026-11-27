@@ -1,6 +1,5 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   Users,
   MessageSquare,
@@ -29,16 +28,6 @@ const AdminReports = React.lazy(() => import('./pages/AdminReports'));
 const AdminListings = React.lazy(() => import('./pages/AdminListings'));
 const AdminSettings = React.lazy(() => import('./pages/AdminSettings'));
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-      staleTime: 5 * 60 * 1000,
-    },
-  },
-});
-
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/', icon: BarChart3 },
   { key: 'settings', label: 'Sozlamalar (AI & Limits)', path: '/settings', icon: Sliders },
@@ -63,11 +52,7 @@ function getTabKeyFromPath(pathname: string): string {
 }
 
 export default function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <AdminInner />
-    </QueryClientProvider>
-  );
+  return <AdminInner />;
 }
 
 const ADMIN_TOKEN_KEY = 'admin_token';
