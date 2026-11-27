@@ -124,6 +124,15 @@ function AdminInner() {
     }
   }, [secret]);
 
+  useEffect(() => {
+    if (!secret) return;
+    const handleRefreshCounts = () => {
+      getAdminStats(secret).then(applyStatCounts).catch(() => {});
+    };
+    window.addEventListener('admin:refresh-counts', handleRefreshCounts);
+    return () => window.removeEventListener('admin:refresh-counts', handleRefreshCounts);
+  }, [secret]);
+
   /** Sidebar badges — the two queues a moderator is expected to drain. */
   function applyStatCounts(res: any) {
     if (res?.stats?.openReports !== undefined) {

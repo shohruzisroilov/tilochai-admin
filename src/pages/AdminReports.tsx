@@ -54,6 +54,7 @@ export default function AdminReports({ secret }: AdminReportsProps) {
       await banAdminUser(secret, record.reported_telegram_id);
       showToast(`${record.reported_name || 'Foydalanuvchi'} ban qilindi.`);
       fetchReports(page, pageSize, statusFilter);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch {
       showToast('Ban qilishda xatolik.');
     }
@@ -74,6 +75,7 @@ export default function AdminReports({ secret }: AdminReportsProps) {
       await dismissAdminReport(secret, record.id);
       showToast('Shikoyat rad etildi.');
       fetchReports(page, pageSize, statusFilter);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch {
       showToast('Amalda xatolik.');
     }
@@ -89,6 +91,7 @@ export default function AdminReports({ secret }: AdminReportsProps) {
       await deleteAdminUser(secret, record.reported_telegram_id);
       showToast(`${record.reported_name || 'Foydalanuvchi'} o'chirildi.`);
       fetchReports(page, pageSize, statusFilter);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch {
       showToast("O'chirishda xatolik.");
     }
@@ -218,13 +221,27 @@ export default function AdminReports({ secret }: AdminReportsProps) {
                       )}
 
                       {r.reported_telegram_id && (
-                        <Button size="sm" variant="destructive" className="h-7 w-7 p-0" onClick={() => handleDelete(r)}>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="h-7 w-7 p-0"
+                          title="Foydalanuvchini o'chirish"
+                          aria-label="Foydalanuvchini o'chirish"
+                          onClick={() => handleDelete(r)}
+                        >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       )}
 
                       {r.status === 'open' && (
-                        <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => handleDismiss(r)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 w-7 p-0"
+                          title="Shikoyatni yopish (rad etish)"
+                          aria-label="Shikoyatni yopish"
+                          onClick={() => handleDismiss(r)}
+                        >
                           <EyeOff className="h-3.5 w-3.5" />
                         </Button>
                       )}

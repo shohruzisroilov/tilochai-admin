@@ -287,7 +287,8 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
             <Button
               variant="outline"
               onClick={handleTestAi}
-              disabled={testingAi || (!aiInfo?.configured && !apiKeyInput.trim())}
+              disabled={testingAi || !aiInfo?.configured}
+              title={!aiInfo?.configured ? 'Avval API kalitni saqlang, keyin aloqani tekshiring' : 'Saqlangan OpenAI kalitini tekshirish'}
               className="border-primary/40 hover:bg-primary/10 font-semibold flex items-center gap-2"
             >
               <Zap className={`h-4 w-4 text-primary ${testingAi ? 'animate-bounce' : ''}`} />

@@ -61,7 +61,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   const [selectedUserForPremium, setSelectedUserForPremium] = useState<any>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const { register, handleSubmit, reset } = useForm<PremiumFormData>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<PremiumFormData>({
     resolver: zodResolver(premiumSchema),
     defaultValues: { months: 1 },
   });
@@ -117,6 +117,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   async function handleRevokePremium(telegramId: string | number) {
+    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     try {
       await revokeAdminPremium(secret, telegramId);
       showToast('Premium statusi bekor qilindi.');
@@ -127,6 +128,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   async function handleResetLimit(telegramId: string | number) {
+    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     try {
       await resetAdminLimit(secret, telegramId);
       showToast('Foydalanuvchi limiti 0 daqiqaga reset qilindi.');
@@ -137,6 +139,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   async function handleDeleteUser(telegramId: string | number, name: string) {
+    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni o'chirishni tasdiqlaysizmi?`)) return;
     try {
       await deleteAdminUser(secret, telegramId);
@@ -148,6 +151,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   async function handleBanUser(telegramId: string | number, name: string) {
+    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni bloklash (ban qilish)ni tasdiqlaysizmi?`)) return;
     try {
       await banAdminUser(secret, telegramId);
@@ -159,6 +163,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   async function handleUnbanUser(telegramId: string | number, name: string) {
+    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni bandan chiqarishni tasdiqlaysizmi?`)) return;
     try {
       await unbanAdminUser(secret, telegramId);
@@ -511,6 +516,9 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
               className="text-base font-semibold"
               {...register('months', { valueAsNumber: true })}
             />
+            {errors.months && (
+              <p className="text-xs text-rose-400 font-medium">{errors.months.message}</p>
+            )}
           </div>
 
           <DialogFooter>

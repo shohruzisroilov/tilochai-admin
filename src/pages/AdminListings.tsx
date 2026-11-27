@@ -71,6 +71,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       if (data.counts) {
         setCounts(data.counts);
       }
+      window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch (err: any) {
       console.error('Failed to fetch listings:', err);
       showMessage('error', 'E\'lonlarni yuklashda xatolik yuz berdi');

@@ -160,6 +160,8 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                           size="sm"
                           variant="default"
                           className="h-7 w-7 p-0 bg-emerald-600 hover:bg-emerald-500"
+                          title="Sharhni tasdiqlash"
+                          aria-label="Sharhni tasdiqlash"
                           onClick={() => handleApprove(rev.id)}
                         >
                           <Check className="h-3.5 w-3.5" />
@@ -169,6 +171,8 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                           size="sm"
                           variant="ghost"
                           className="h-7 w-7 p-0 text-amber-400 hover:text-amber-300"
+                          title="Tasdiqlashni bekor qilish"
+                          aria-label="Tasdiqlashni bekor qilish"
                           onClick={() => handleReject(rev.id)}
                         >
                           <X className="h-3.5 w-3.5" />
@@ -178,6 +182,8 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                         size="sm"
                         variant="destructive"
                         className="h-7 w-7 p-0"
+                        title="Sharhni o'chirish"
+                        aria-label="Sharhni o'chirish"
                         onClick={() => handleDelete(rev.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
