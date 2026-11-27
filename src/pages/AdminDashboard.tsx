@@ -380,9 +380,9 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <CardTitle className="text-base font-bold text-emerald-400">100% Bepul Platforma Rejimi Faol</CardTitle>
+              <CardTitle className="text-base font-bold text-emerald-400">Platforma Holati</CardTitle>
               <CardDescription className="text-xs">
-                AI xarajatlarini bartaraf etish uchun barcha pullik sun'iy intellekt (AI) xizmatlari olib tashlangan. Tiloch AI barcha userlar uchun to'liq bepul ishlamoqda.
+                Tiloch AI jonli ovozli suhbatlar, sherik e'lonlari va AI Partner sozlamalari orqali boshqariladi.
               </CardDescription>
             </div>
           </div>
@@ -391,15 +391,15 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="p-3 rounded-lg bg-background/50 border border-border/50">
               <span className="font-bold text-foreground block mb-0.5">Jonli Ovozli Suhbatlar</span>
-              <span className="text-emerald-400 font-semibold">100% Bepul &amp; Cheksiz</span>
+              <span className="text-emerald-400 font-semibold">Kunlik bepul limit + VIP</span>
             </div>
             <div className="p-3 rounded-lg bg-background/50 border border-border/50">
               <span className="font-bold text-foreground block mb-0.5">Sheriklar &amp; E'lonlar</span>
-              <span className="text-emerald-400 font-semibold">Erkin &amp; Cheklovlarsiz</span>
+              <span className="text-emerald-400 font-semibold">Moderatsiya orqali faol</span>
             </div>
             <div className="p-3 rounded-lg bg-background/50 border border-border/50">
-              <span className="font-bold text-foreground block mb-0.5">AI Xarajatlari</span>
-              <span className="text-sky-400 font-semibold">$0.00 (Butunlay o'chirilgan)</span>
+              <span className="font-bold text-foreground block mb-0.5">AI Partner</span>
+              <span className="text-sky-400 font-semibold">Sozlamalar bo'limidan boshqariladi</span>
             </div>
           </div>
         </CardContent>

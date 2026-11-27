@@ -95,7 +95,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   function copyToClipboard(id: string | number) {
-    navigator.clipboard.writeText(String(id));
+    navigator.clipboard?.writeText(String(id)).catch(() => {});
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   }

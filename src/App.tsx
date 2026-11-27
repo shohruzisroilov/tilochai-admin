@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -13,23 +13,21 @@ import {
   Star,
   AlertTriangle,
   ChevronDown,
-  UserCheck,
-  Activity,
   ShieldCheck,
   Megaphone,
   Sliders,
 } from 'lucide-react';
-import { getAdminStats, adminLogin } from './api/adminApi';
+import { getAdminStats, adminLogin, registerUnauthorizedHandler } from './api/adminApi';
 
-import AdminLogin from './pages/AdminLogin';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminUsers from './pages/AdminUsers';
-import AdminSessions from './pages/AdminSessions';
-import AdminBroadcast from './pages/AdminBroadcast';
-import AdminReviews from './pages/AdminReviews';
-import AdminReports from './pages/AdminReports';
-import AdminListings from './pages/AdminListings';
-import AdminSettings from './pages/AdminSettings';
+const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
+const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
+const AdminUsers = React.lazy(() => import('./pages/AdminUsers'));
+const AdminSessions = React.lazy(() => import('./pages/AdminSessions'));
+const AdminBroadcast = React.lazy(() => import('./pages/AdminBroadcast'));
+const AdminReviews = React.lazy(() => import('./pages/AdminReviews'));
+const AdminReports = React.lazy(() => import('./pages/AdminReports'));
+const AdminListings = React.lazy(() => import('./pages/AdminListings'));
+const AdminSettings = React.lazy(() => import('./pages/AdminSettings'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -193,6 +191,10 @@ function AdminInner() {
     setProfileDropdown(false);
   }
 
+  useEffect(() => {
+    return registerUnauthorizedHandler(handleLogout);
+  }, []);
+
   if (verifying) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
@@ -206,11 +208,19 @@ function AdminInner() {
 
   if (!isLoggedIn) {
     return (
-      <AdminLogin
-        handleLogin={handleLogin}
-        loginLoading={loginLoading}
-        loginError={loginError}
-      />
+      <Suspense
+        fallback={
+          <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
+        }
+      >
+        <AdminLogin
+          handleLogin={handleLogin}
+          loginLoading={loginLoading}
+          loginError={loginError}
+        />
+      </Suspense>
     );
   }
 
@@ -378,17 +388,25 @@ function AdminInner() {
 
         {/* Page Content Container */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
-          <Routes>
-            <Route index element={<AdminDashboard secret={secret} />} />
-            <Route path="settings" element={<AdminSettings secret={secret} />} />
-            <Route path="listings" element={<AdminListings secret={secret} />} />
-            <Route path="users" element={<AdminUsers secret={secret} />} />
-            <Route path="sessions" element={<AdminSessions secret={secret} />} />
-            <Route path="broadcast" element={<AdminBroadcast secret={secret} />} />
-            <Route path="reviews" element={<AdminReviews secret={secret} />} />
-            <Route path="reports" element={<AdminReports secret={secret} />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-20">
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+            }
+          >
+            <Routes>
+              <Route index element={<AdminDashboard secret={secret} />} />
+              <Route path="settings" element={<AdminSettings secret={secret} />} />
+              <Route path="listings" element={<AdminListings secret={secret} />} />
+              <Route path="users" element={<AdminUsers secret={secret} />} />
+              <Route path="sessions" element={<AdminSessions secret={secret} />} />
+              <Route path="broadcast" element={<AdminBroadcast secret={secret} />} />
+              <Route path="reviews" element={<AdminReviews secret={secret} />} />
+              <Route path="reports" element={<AdminReports secret={secret} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
     </div>

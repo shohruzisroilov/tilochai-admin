@@ -9,6 +9,15 @@ interface DialogProps {
 }
 
 export function Dialog({ open, onOpenChange, children }: DialogProps) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onOpenChange(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onOpenChange]);
+
   if (!open) return null;
 
   return (
@@ -17,8 +26,14 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-in fade-in-0"
         onClick={() => onOpenChange(false)}
       />
-      <div className="relative z-50 w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg animate-in zoom-in-95">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative z-50 w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg animate-in zoom-in-95"
+      >
         <button
+          type="button"
+          aria-label="Yopish"
           onClick={() => onOpenChange(false)}
           className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
         >

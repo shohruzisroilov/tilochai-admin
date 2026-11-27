@@ -31,7 +31,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
     setLoading(true);
     try {
       const res = await getAdminSessions(secret, p, ps);
-      setSessions(res.sessions);
+      setSessions(res.sessions || []);
       setTotal(res.total || 0);
     } catch {
       showToast('Suhbat loglarini yuklashda xatolik yuz berdi.');

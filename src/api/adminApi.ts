@@ -23,6 +23,27 @@ function resolveBaseUrl(): string {
 
 const BASE_URL = resolveBaseUrl();
 
+let onUnauthorizedCallback: (() => void) | null = null;
+
+export function registerUnauthorizedHandler(cb: () => void): () => void {
+  onUnauthorizedCallback = cb;
+  return () => {
+    if (onUnauthorizedCallback === cb) onUnauthorizedCallback = null;
+  };
+}
+
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url = String(error?.config?.url || '');
+    if ((status === 401 || status === 403) && !url.includes('/admin/login')) {
+      onUnauthorizedCallback?.();
+    }
+    return Promise.reject(error);
+  }
+);
+
 /**
  * Every call carries a short-lived admin session token, not the raw admin secret.
  * The secret is exchanged for one once, at login, by adminLogin().

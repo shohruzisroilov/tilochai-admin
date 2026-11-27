@@ -2,12 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 describe('Admin API Utilities', () => {
-  it('should construct admin auth headers correctly with secret key', () => {
-    const secret = 'admin_secret_key_123';
+  it('should construct admin Bearer auth headers correctly with session token', () => {
+    const token = 'admin_jwt_token_123';
     const headers = {
-      'x-admin-secret': secret,
+      Authorization: `Bearer ${token}`,
     };
-    assert.equal(headers['x-admin-secret'], 'admin_secret_key_123');
+    assert.equal(headers.Authorization, 'Bearer admin_jwt_token_123');
   });
 
   it('should encode user search queries safely', () => {

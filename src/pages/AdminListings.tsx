@@ -263,7 +263,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       {/* Stats Summary Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
         <div
-          onClick={() => setStatusFilter('pending')}
+          onClick={() => { setStatusFilter('pending'); setPage(1); }}
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'pending'
               ? 'bg-amber-500/10 border-amber-500/40 ring-1 ring-amber-500/30 shadow-lg shadow-amber-500/5'
@@ -280,7 +280,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
         </div>
 
         <div
-          onClick={() => setStatusFilter('approved')}
+          onClick={() => { setStatusFilter('approved'); setPage(1); }}
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'approved'
               ? 'bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/30 shadow-lg shadow-emerald-500/5'
@@ -297,7 +297,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
         </div>
 
         <div
-          onClick={() => setStatusFilter('rejected')}
+          onClick={() => { setStatusFilter('rejected'); setPage(1); }}
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'rejected'
               ? 'bg-rose-500/10 border-rose-500/40 ring-1 ring-rose-500/30 shadow-lg shadow-rose-500/5'
@@ -314,7 +314,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
         </div>
 
         <div
-          onClick={() => setStatusFilter('all')}
+          onClick={() => { setStatusFilter('all'); setPage(1); }}
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'all'
               ? 'bg-primary/10 border-primary/40 ring-1 ring-primary/30 shadow-lg shadow-primary/5'
@@ -390,7 +390,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       {/* Main Listings Grid / Cards */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3">
-          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           <span className="text-xs text-muted-foreground font-medium">E'lonlar yuklanmoqda...</span>
         </div>
       ) : listings.length === 0 ? (
@@ -490,11 +490,9 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                   {item.contactInfo && (
                     <a
                       href={
-                        item.contactInfo.startsWith('@')
-                          ? `https://t.me/${item.contactInfo.replace('@', '')}`
-                          : item.contactInfo.startsWith('http')
+                        item.contactInfo.startsWith('http')
                           ? item.contactInfo
-                          : `https://t.me/${item.contactInfo}`
+                          : `https://t.me/${encodeURIComponent(item.contactInfo.replace(/^@/, ''))}`
                       }
                       target="_blank"
                       rel="noopener noreferrer"
