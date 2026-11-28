@@ -45,7 +45,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
     }
   }
 
-  async function handleApprove(reviewId: number) {
+  async function handleApprove(reviewId: string | number) {
     try {
       await approveAdminReview(secret, reviewId);
       showToast('Sharh tasdiqlandi.');
@@ -55,7 +55,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
     }
   }
 
-  async function handleReject(reviewId: number) {
+  async function handleReject(reviewId: string | number) {
     try {
       await rejectAdminReview(secret, reviewId);
       showToast('Sharh tasdiqlash bekor qilindi.');
@@ -65,7 +65,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
     }
   }
 
-  async function handleDelete(reviewId: number) {
+  async function handleDelete(reviewId: string | number) {
     if (!window.confirm('Sharhni o\'chirishni tasdiqlaysizmi?')) return;
     try {
       await deleteAdminReview(secret, reviewId);

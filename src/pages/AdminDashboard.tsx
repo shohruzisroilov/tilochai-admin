@@ -8,13 +8,11 @@ import {
   RefreshCw,
   AlertTriangle,
   UserX,
-  Clock,
   Star,
   Send,
   Sparkles,
   Zap,
   Sliders,
-  GraduationCap,
   ShieldCheck,
 } from 'lucide-react';
 import {
@@ -42,7 +40,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     paymentsTotal: 0,
   });
   const [loading, setLoading] = useState(false);
-  const [freeMinutes, setFreeMinutes] = useState<number>(10);
+  const [freeMinutes, setFreeMinutes] = useState<number>(15);
   const [savingFree, setSavingFree] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -73,7 +71,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   async function fetchSettings() {
     try {
       const res = await getAdminSettings(secret);
-      setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '10', 10));
+      setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '15', 10));
     } catch {
       // Fallback
     }

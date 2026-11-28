@@ -123,10 +123,11 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
     setTestResult(null);
     try {
       const res = await testAdminAiKey(secret);
+      const chatInfo = res?.chat || (res?.model ? { model: res.model, latencyMs: res.latencyMs ?? 0 } : undefined);
       setTestResult({
         ok: Boolean(res?.ok),
         message: res?.ok ? 'Aloqa muvaffaqiyatli o‘rnatildi' : (res?.error || 'Ulanishda xatolik'),
-        chat: res?.chat,
+        chat: chatInfo,
         grader: res?.grader,
         testedAt: new Date().toLocaleTimeString(),
       });

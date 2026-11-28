@@ -144,6 +144,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     try {
       await deleteAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) o'chirildi.`);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Foydalanuvchini o'chirishda xatolik yuz berdi.");
@@ -156,6 +157,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     try {
       await banAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) bloklandi.`);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Foydalanuvchini bloklashda xatolik yuz berdi.");
@@ -168,6 +170,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
     try {
       await unbanAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) bandan chiqarildi.`);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Bandan chiqarishda xatolik yuz berdi.");

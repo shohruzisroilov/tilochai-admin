@@ -48,7 +48,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-icons': ['lucide-react'],
           'vendor-editor': ['react-quill-new'],
-          'vendor-utils': ['axios', 'zustand', '@tanstack/react-query'],
+          'vendor-utils': ['axios'],
         },
       },
     },
