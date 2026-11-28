@@ -95,7 +95,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   function copyToClipboard(id: string | number) {
-    navigator.clipboard?.writeText(String(id)).catch(() => {});
+    navigator.clipboard?.writeText(String(id)).catch(() => { });
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   }
@@ -228,11 +228,10 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                 setFilterMode('all');
                 setPage(1);
               }}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
-                filterMode === 'all'
+              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${filterMode === 'all'
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
-              }`}
+                }`}
             >
               Barchasi
             </button>
@@ -241,11 +240,10 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                 setFilterMode('blocked');
                 setPage(1);
               }}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
-                filterMode === 'blocked'
+              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${filterMode === 'blocked'
                   ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-sm font-bold'
                   : 'text-rose-400/70 hover:text-rose-400'
-              }`}
+                }`}
             >
               <UserX className="h-3 w-3" /> Botni Bloklaganlar
             </button>
@@ -388,7 +386,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                     {user.daily_minutes || 0} min
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {user.premium_until ? new Date(user.premium_until).toLocaleDateString() : '—'}
+                    {user.premium_until ? new Date(user.premium_until).toLocaleDateString() : '-'}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1.5">

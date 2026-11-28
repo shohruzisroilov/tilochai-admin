@@ -640,7 +640,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1">
-                Rad etish sababi — INGLIZ TILIDA yozing (foydalanuvchi ilovada shu matnni ko'radi):
+                Rad etish sababi - INGLIZ TILIDA yozing (foydalanuvchi ilovada shu matnni ko'radi):
               </label>
               <textarea
                 value={rejectReason}
@@ -768,7 +768,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               </div>
 
               <div>
-                <label className="block font-semibold text-foreground mb-1">Admin Izohi — ingliz tilida (foydalanuvchi ko'radi):</label>
+                <label className="block font-semibold text-foreground mb-1">Admin Izohi - ingliz tilida (foydalanuvchi ko'radi):</label>
                 <input
                   type="text"
                   value={editForm.adminNote}

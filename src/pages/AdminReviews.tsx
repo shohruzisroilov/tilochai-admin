@@ -131,7 +131,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                     <div>
                       <div className="font-semibold text-xs text-foreground">{rev.display_name || 'Anonymous'}</div>
                       <div className="text-[11px] text-muted-foreground">
-                        {rev.username ? `@${rev.username}` : '—'}
+                        {rev.username ? `@${rev.username}` : '-'}
                       </div>
                     </div>
                   </TableCell>

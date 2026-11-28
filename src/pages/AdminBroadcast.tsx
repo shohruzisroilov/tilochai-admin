@@ -502,7 +502,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                       className="rounded border-border text-primary focus:ring-primary"
                     />
                     <BellOff className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span>Ovozsiz yuborish (Silent notification — foydalanuvchilarning telefoni ovoz chiqarmaydi)</span>
+                    <span>Ovozsiz yuborish (Silent notification - foydalanuvchilarning telefoni ovoz chiqarmaydi)</span>
                   </label>
                 </div>
               </div>

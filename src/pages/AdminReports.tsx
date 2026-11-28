@@ -185,7 +185,7 @@ export default function AdminReports({ secret }: AdminReportsProps) {
                         {r.reported_is_banned && <Badge variant="destructive">BANNED</Badge>}
                       </div>
                       <div className="text-[11px] text-muted-foreground">
-                        {r.reported_username ? `@${r.reported_username}` : '—'} · ID {r.reported_telegram_id}
+                        {r.reported_username ? `@${r.reported_username}` : '-'} · ID {r.reported_telegram_id}
                       </div>
                     </div>
                   </TableCell>

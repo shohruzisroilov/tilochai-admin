@@ -231,7 +231,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         {/* Telegram Stars Total */}
         <Card className="glass-card hover:border-yellow-500/50 transition-all">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Stars — Jami Tushum</CardTitle>
+            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Stars - Jami Tushum</CardTitle>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-400">
               <Star className="h-4 w-4" />
             </div>
@@ -389,7 +389,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="p-3 rounded-lg bg-background/50 border border-border/50">
               <span className="font-bold text-foreground block mb-0.5">Jonli Ovozli Suhbatlar</span>
-              <span className="text-emerald-400 font-semibold">Kunlik bepul limit + VIP</span>
+              <span className="text-emerald-400 font-semibold">Kunlik bepul limit + Premium</span>
             </div>
             <div className="p-3 rounded-lg bg-background/50 border border-border/50">
               <span className="font-bold text-foreground block mb-0.5">Sheriklar &amp; E'lonlar</span>

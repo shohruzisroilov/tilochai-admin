@@ -121,7 +121,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
                       <div>
                         <div className="font-semibold text-xs text-foreground">{sess.user_a_name}</div>
                         <div className="text-[11px] text-muted-foreground">
-                          {sess.user_a_username ? `@${sess.user_a_username}` : '—'}
+                          {sess.user_a_username ? `@${sess.user_a_username}` : '-'}
                         </div>
                       </div>
                     </TableCell>
@@ -129,7 +129,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
                       <div>
                         <div className="font-semibold text-xs text-foreground">{sess.user_b_name}</div>
                         <div className="text-[11px] text-muted-foreground">
-                          {sess.user_b_username ? `@${sess.user_b_username}` : '—'}
+                          {sess.user_b_username ? `@${sess.user_b_username}` : '-'}
                         </div>
                       </div>
                     </TableCell>
@@ -152,7 +152,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
                           {parseFloat(sess.avg_rating).toFixed(1)}
                         </div>
                       ) : (
-                        '—'
+                        '-'
                       )}
                     </TableCell>
                     <TableCell>
