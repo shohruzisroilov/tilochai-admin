@@ -247,6 +247,55 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
       </div>
 
+      {/* Conversion Funnel Summary */}
+      {stats.funnel && (
+        <Card className="glass-panel border-border/80">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-bold">Foydalanuvchi Voronkasi (Conversion &amp; Growth)</CardTitle>
+            <CardDescription className="text-xs">
+              Ro&apos;yxatdan o&apos;tishdan birinchi suhbatgacha bo&apos;lgan real ko&apos;rsatkichlar
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {[
+                { label: "Ro'yxatdan o'tgan", val: stats.funnel.registered ?? stats.totalUsers, pct: null },
+                {
+                  label: 'Onboarding tugatgan',
+                  val: stats.funnel.onboarded ?? 0,
+                  pct: stats.totalUsers > 0 ? Math.round(((stats.funnel.onboarded ?? 0) / stats.totalUsers) * 100) : 0,
+                },
+                {
+                  label: '1-suhbat (Activated)',
+                  val: stats.funnel.activated ?? 0,
+                  pct: stats.totalUsers > 0 ? Math.round(((stats.funnel.activated ?? 0) / stats.totalUsers) * 100) : 0,
+                },
+                {
+                  label: '7 kunlik faol',
+                  val: stats.funnel.weeklyActive ?? 0,
+                  pct: stats.totalUsers > 0 ? Math.round(((stats.funnel.weeklyActive ?? 0) / stats.totalUsers) * 100) : 0,
+                },
+                {
+                  label: 'Taklif orqali',
+                  val: stats.funnel.referred ?? 0,
+                  pct: stats.totalUsers > 0 ? Math.round(((stats.funnel.referred ?? 0) / stats.totalUsers) * 100) : 0,
+                },
+              ].map((step) => (
+                <div key={step.label} className="p-3 rounded-xl bg-background/50 border border-border/60">
+                  <div className="text-[11px] font-semibold text-muted-foreground">{step.label}</div>
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    <span className="text-xl font-black text-foreground">{step.val}</span>
+                    {step.pct !== null && (
+                      <span className="text-[11px] font-bold text-primary">{step.pct}%</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Quick Controls Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Daily Free Minutes Limit Card */}
