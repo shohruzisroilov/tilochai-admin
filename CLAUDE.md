@@ -1,8 +1,32 @@
 # Tiloch (admin)
 
-Bu repo **Tiloch** loyihasining bir qismi. Loyiha haqidagi asosiy ma'lumot, vazifalar va qarorlar
-markaziy repoda: `tilochai-frontend/CLAUDE.md` va `tilochai-frontend/docs/` (yonma-yon papkada).
-Ish boshlashdan oldin o'shalarni o'qi.
+**Tiloch** loyihasining admin paneli. Loyiha, biznes, vazifalar va qarorlar markaziy repoda:
+`../frontend/CLAUDE.md` va `../frontend/docs/`. Backend API: `../backend/CLAUDE.md`.
 
-- Buyruqlar: `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`.
-- O'zgarishlar alohida branch va PR orqali. Merge va deploy egasining ruxsati bilan.
+## Stack
+React 18 + Vite + Tailwind + react-router-dom 7, react-hook-form + zod, react-quill-new (broadcast matni),
+DOMPurify. Vercel'da, `main`ga push bo'lsa deploy.
+
+## Buyruqlar
+- `npm run dev` (port 5174, `/api` → `localhost:3001` proxy), `npm run typecheck`, `npm test`, `npm run build`.
+- Prod build `VITE_API_URL` siz yiqiladi (`vite.config.ts`). Lokal tekshiruvda: `VITE_API_URL=https://ci.invalid npm run build`.
+- `tsconfig`'da `noUnusedLocals` yoqilgan.
+
+## Kod xaritasi
+- `src/App.tsx` — layout, menyu (`TABS`), route'lar, login holati. Sahifalar `React.lazy` bilan.
+- `src/api/adminApi.ts` — backend `/admin/*` chaqiruvlarining hammasi shu yerda (token header bilan).
+- `src/pages/` — Dashboard (statistika, reklama manbalari voronkasi), Users (premium/ban), Sessions,
+  Broadcast (Quill HTML → Telegram HTML), Reviews, Reports, Listings (e'lon moderatsiyasi), Settings (AI va limitlar).
+- `src/components/SourceFunnelCard.tsx` — `src_<kanal>` reklama manbalari kartasi.
+- `src/components/ui/` — shadcn uslubidagi bo'laklar (button, card, badge, dialog, input, table).
+- `src/lib/` — `utils.ts` (`cn`), `sentry.ts`.
+- `tests/` — `tsx --test`.
+
+## Qoidalar
+- Uchala repoda faqat `main` branch. Typecheck, test, build o'tgach push.
+- Narx yoki to'lovga oid o'zgarish (Premium yoqish oqimi) — avval egasidan so'ra.
+
+## Vositalar
+- Skilllar (`.claude/skills/`): `tekshir`, `admin-sahifa`, `vercel-react-best-practices`, `caveman`.
+- Plugin'lar (`.claude/settings.json`): superpowers, typescript-lsp, security-guidance, context7.
+  Ro'yxat va sabablari: `../frontend/docs/vositalar.md`.
