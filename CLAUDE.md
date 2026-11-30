@@ -16,7 +16,7 @@ DOMPurify. Vercel'da, `main`ga push bo'lsa deploy.
 - `src/App.tsx` — layout, menyu (`TABS`), route'lar, login holati. Sahifalar `React.lazy` bilan.
 - `src/api/adminApi.ts` — backend `/admin/*` chaqiruvlarining hammasi shu yerda (token header bilan).
 - `src/pages/` — Dashboard (statistika, reklama manbalari voronkasi), Users (premium/ban), Sessions,
-  Broadcast (Quill HTML → Telegram HTML), Reviews, Reports, Listings (e'lon moderatsiyasi), Settings (AI va limitlar).
+  Broadcast (Quill HTML → Telegram HTML), Reviews, Reports, Listings (e'lon moderatsiyasi), Settings (kunlik bepul limit, prime time).
 - `src/components/SourceFunnelCard.tsx` — `src_<kanal>` reklama manbalari kartasi.
 - `src/components/ui/` — shadcn uslubidagi bo'laklar (button, card, badge, dialog, input, table).
 - `src/lib/` — `utils.ts` (`cn`), `sentry.ts`.
