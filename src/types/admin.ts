@@ -38,10 +38,7 @@ export interface AdminStats {
 export interface AdminSettings {
   daily_free_minutes: number;
   prime_time_hour: number;
-  ielts_free_trial?: number;
-  ielts_premium_daily_limit?: number;
-  cefr_free_trial?: number;
-  cefr_premium_daily_limit?: number;
+  premium_ai_daily_minutes?: number;
 }
 
 export interface AdminReview {
