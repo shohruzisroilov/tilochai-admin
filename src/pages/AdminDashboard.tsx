@@ -23,6 +23,7 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import SourceFunnelCard from '../components/SourceFunnelCard';
 
 interface AdminDashboardProps {
   secret: string;
@@ -421,7 +422,9 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
       {/* 100% Bepul Platforma Holati */}
       <Card className="glass-panel border-emerald-500/40 bg-emerald-500/5">
-        <CardHeader>
+        <SourceFunnelCard token={secret} />
+
+      <CardHeader>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <ShieldCheck className="h-5 w-5" />
