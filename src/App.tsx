@@ -30,7 +30,7 @@ const AdminSettings = React.lazy(() => import('./pages/AdminSettings'));
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/', icon: BarChart3 },
-  { key: 'settings', label: 'Sozlamalar (AI & Limits)', path: '/settings', icon: Sliders },
+  { key: 'settings', label: 'Sozlamalar (Limitlar)', path: '/settings', icon: Sliders },
   { key: 'listings', label: 'E\'lonlar Moderatsiyasi', path: '/listings', icon: Megaphone },
   { key: 'users', label: 'Foydalanuvchilar', path: '/users', icon: Users },
   { key: 'sessions', label: 'Suhbatlar Logi', path: '/sessions', icon: MessageSquare },
@@ -244,7 +244,7 @@ function AdminInner() {
             </div>
             <div>
               <span className="font-extrabold tracking-tight text-base text-foreground bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">
-                Tiloch AI
+                Tiloch
               </span>
               <span className="ml-1.5 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary border border-primary/30 uppercase">
                 Admin
@@ -364,7 +364,7 @@ function AdminInner() {
                   <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border/80 bg-card p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95">
                     <div className="px-3 py-2 border-b border-border/60 mb-1">
                       <p className="text-xs font-bold text-foreground">Administrator</p>
-                      <p className="text-[11px] text-muted-foreground">Tiloch AI Dashboard</p>
+                      <p className="text-[11px] text-muted-foreground">Tiloch Dashboard</p>
                     </div>
                     <button
                       onClick={handleLogout}

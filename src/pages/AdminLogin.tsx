@@ -45,7 +45,7 @@ export default function AdminLogin({
           <div className="mx-auto w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
             <Rocket className="w-6 h-6 animate-pulse" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">Tiloch AI Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Tiloch Admin</CardTitle>
           <CardDescription className="text-sm text-muted-foreground">
             Enter your credentials to manage application data
           </CardDescription>

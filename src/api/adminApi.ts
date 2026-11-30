@@ -76,13 +76,6 @@ export const getAdminSettings = (token: string) =>
 export const updateAdminSettings = (token: string, body: Record<string, any>) =>
   axios.put(`${BASE_URL}/admin/settings`, body, { headers: headers(token) }).then((r) => r.data);
 
-export const testAdminAiKey = (token: string) =>
-  axios
-    // Pings the chat model and the grader separately, and a reasoning grader thinks
-    // before it answers, so this needs more room than the other admin calls.
-    .post(`${BASE_URL}/admin/settings/test-ai`, {}, { headers: headers(token), timeout: 90000 })
-    .then((r) => r.data);
-
 export const getAdminUsers = (token: string, q = '', page = 1, limit = 10, filter = '') =>
   axios
     .get(
