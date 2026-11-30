@@ -32,8 +32,3 @@ export function initSentry(): void {
     },
   });
 }
-
-export function captureError(error: unknown, extra?: Record<string, unknown>): void {
-  if (!import.meta.env.VITE_SENTRY_DSN) return;
-  Sentry.captureException(error, extra ? { extra } : undefined);
-}

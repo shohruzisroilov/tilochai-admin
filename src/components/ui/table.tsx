@@ -24,13 +24,6 @@ const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes
 );
 TableBody.displayName = 'TableBody';
 
-const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  ({ className, ...props }, ref) => (
-    <tfoot ref={ref} className={cn('border-t border-border bg-muted/50 font-medium [&>tr]:last-child:border-b-0', className)} {...props} />
-  )
-);
-TableFooter.displayName = 'TableFooter';
-
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => (
     <tr ref={ref} className={cn('border-b border-border/60 transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted', className)} {...props} />
@@ -52,4 +45,4 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
 );
 TableCell.displayName = 'TableCell';
 
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell };
+export { Table, TableHeader, TableBody, TableHead, TableRow, TableCell };

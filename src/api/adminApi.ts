@@ -83,11 +83,6 @@ export const testAdminAiKey = (token: string) =>
     .post(`${BASE_URL}/admin/settings/test-ai`, {}, { headers: headers(token), timeout: 90000 })
     .then((r) => r.data);
 
-export const getAdminAiModels = (token: string) =>
-  axios
-    .get(`${BASE_URL}/admin/settings/ai-models`, { headers: headers(token), timeout: 30000 })
-    .then((r) => r.data);
-
 export const getAdminUsers = (token: string, q = '', page = 1, limit = 10, filter = '') =>
   axios
     .get(
@@ -270,4 +265,3 @@ export const deleteAdminListing = (token: string, id: string) =>
   axios
     .delete(`${BASE_URL}/admin/listings/${id}`, { headers: headers(token) })
     .then((r) => r.data);
-

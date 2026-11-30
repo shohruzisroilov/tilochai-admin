@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { RefreshCw, PhoneOff, Star, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getAdminSessions, endAdminSession } from '../api/adminApi';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
