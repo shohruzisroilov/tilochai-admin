@@ -15,7 +15,11 @@
     --card-foreground: 240 20% 96%;
     --popover: 260 45% 9%;
     --popover-foreground: 240 20% 96%;
-    --primary: 257 87% 65%;
+    /* Brend rangi #360CA8 (256 87% 35%): oq matnli to'ldirilgan yuzalar uchun (bg-brand).
+       To'q fonda matn sifatida ko'rinmaydi, shuning uchun --primary (matn, chegara, ikonka)
+       shu rangning och tusi — ilovadagi to'q tema --primary (#9A77F8) bilan bir xil. */
+    --brand: 256 87% 35%;
+    --primary: 256 90% 72%;
     --primary-foreground: 0 0% 100%;
     --secondary: 260 30% 16%;
     --secondary-foreground: 240 20% 98%;
@@ -27,7 +31,7 @@
     --destructive-foreground: 210 20% 98%;
     --border: 260 25% 18%;
     --input: 260 25% 18%;
-    --ring: 257 87% 65%;
+    --ring: 256 90% 72%;
     --radius: 0.75rem;
   }
 }

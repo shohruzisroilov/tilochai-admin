@@ -10,6 +10,8 @@ export default {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        // Brend rangi #360CA8 — to'ldirilgan tugma va tanlangan holatlar uchun (src/index.css izohi).
+        brand: 'hsl(var(--brand) / <alpha-value>)',
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',

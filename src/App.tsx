@@ -282,7 +282,7 @@ function AdminInner() {
                 }}
                 className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold'
+                    ? 'bg-brand text-primary-foreground shadow-md shadow-primary/20 font-semibold'
                     : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
                 }`}
               >

@@ -348,7 +348,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                 statusFilter === tab.key
-                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  ? 'bg-brand text-primary-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
               }`}
             >
@@ -786,7 +786,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               </button>
               <button
                 onClick={handleConfirmEdit}
-                className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand/90 text-primary-foreground text-xs font-bold transition-colors"
               >
                 Saqlash
               </button>

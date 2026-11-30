@@ -69,7 +69,7 @@ export default function SourceFunnelCard({ token }: { token: string }) {
               type="button"
               onClick={() => setDays(d)}
               className={`h-8 px-2.5 rounded-md text-xs font-bold border transition-colors ${
-                days === d ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground'
+                days === d ? 'bg-brand text-primary-foreground border-primary' : 'border-border text-muted-foreground'
               }`}
             >
               {d} kun

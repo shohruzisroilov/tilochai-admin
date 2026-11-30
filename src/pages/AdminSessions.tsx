@@ -56,7 +56,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
   return (
     <div className="space-y-4">
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium shadow-lg animate-in slide-in-from-top-2">
+        <div className="fixed top-20 right-6 z-50 rounded-lg bg-brand text-primary-foreground px-4 py-2.5 text-sm font-medium shadow-lg animate-in slide-in-from-top-2">
           {toastMessage}
         </div>
       )}
