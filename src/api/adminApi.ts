@@ -59,6 +59,17 @@ export const adminLogin = (secret: string): Promise<{ token: string; expiresIn: 
 export const getAdminStats = (token: string) =>
   axios.get(`${BASE_URL}/admin/stats`, { headers: headers(token) }).then((r) => r.data);
 
+export interface SourceFunnelRow {
+  source: string;
+  signups: number;
+  onboarded: number;
+  talked: number;
+  premium: number;
+}
+
+export const getAdminSourceStats = (token: string, days = 30): Promise<{ days: number; sources: SourceFunnelRow[] }> =>
+  axios.get(`${BASE_URL}/admin/stats/sources`, { headers: headers(token), params: { days } }).then((r) => r.data);
+
 export const getAdminSettings = (token: string) =>
   axios.get(`${BASE_URL}/admin/settings`, { headers: headers(token) }).then((r) => r.data);
 
