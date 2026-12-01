@@ -8,7 +8,6 @@ import {
   RefreshCw,
   AlertTriangle,
   UserX,
-  Star,
   Send,
   Sparkles,
   Zap,
@@ -229,23 +228,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           </CardContent>
         </Card>
 
-        {/* Telegram Stars Total */}
-        <Card className="glass-card hover:border-yellow-500/50 transition-all">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Stars - Jami Tushum</CardTitle>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-400">
-              <Star className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black tracking-tight text-yellow-400">
-              ⭐ {stats.starsTotal ?? 0}
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-1">
-              {stats.paymentsTotal ?? 0} ta muvaffaqiyatli to'lov
-            </p>
-          </CardContent>
-        </Card>
+        {/* Telegram Stars kartasi olib tashlandi: Stars to'lovi yo'q (qarorlar.md), Premium kartaga qo'lda o'tkazma bilan yoqiladi. */}
       </div>
 
       {/* Conversion Funnel Summary */}
@@ -282,7 +265,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                   pct: stats.totalUsers > 0 ? Math.round(((stats.funnel.referred ?? 0) / stats.totalUsers) * 100) : 0,
                 },
               ].map((step) => (
-                <div key={step.label} className="p-3 rounded-xl bg-background/50 border border-border">
+                <div key={step.label} className="p-3 rounded-xl bg-secondary border border-border">
                   <div className="text-[11px] font-semibold text-muted-foreground">{step.label}</div>
                   <div className="mt-1 flex items-baseline gap-1.5">
                     <span className="text-xl font-black text-foreground">{step.val}</span>
@@ -330,7 +313,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
               </Button>
             </div>
 
-            <div className="pt-2 border-t border-border/50">
+            <div className="pt-2 border-t border-border">
               <span className="text-xs text-muted-foreground font-medium block mb-2">Tezkor qiymatlar:</span>
               <div className="flex flex-wrap gap-2">
                 {[
@@ -439,11 +422,11 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-background/50 border border-border/50">
+            <div className="p-3 rounded-lg bg-secondary border border-border">
               <span className="font-bold text-foreground block mb-0.5">Jonli Ovozli Suhbatlar</span>
               <span className="text-emerald-400 font-semibold">Kunlik bepul limit + Premium</span>
             </div>
-            <div className="p-3 rounded-lg bg-background/50 border border-border/50">
+            <div className="p-3 rounded-lg bg-secondary border border-border">
               <span className="font-bold text-foreground block mb-0.5">Sheriklar &amp; E'lonlar</span>
               <span className="text-emerald-400 font-semibold">Moderatsiya orqali faol</span>
             </div>

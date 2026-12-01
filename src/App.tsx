@@ -237,7 +237,7 @@ function AdminInner() {
         }`}
       >
         {/* Sidebar Header */}
-        <div className="flex h-16 items-center justify-between border-b border-border/50 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-border px-5">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-primary-foreground">
               <Rocket className="h-5 w-5" />
@@ -305,7 +305,7 @@ function AdminInner() {
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="border-t border-border/50 p-3.5">
+        <div className="border-t border-border p-3.5">
           <button
             onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/15 transition-all"
@@ -322,7 +322,7 @@ function AdminInner() {
         <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
           <div className="flex items-center gap-4">
             <button
-              className="lg:hidden text-muted-foreground hover:text-foreground p-1.5 rounded-lg border border-border bg-background"
+              className="lg:hidden text-muted-foreground hover:text-foreground p-1.5 rounded-lg border border-border bg-secondary"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu className="h-5 w-5" />

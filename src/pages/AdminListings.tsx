@@ -240,7 +240,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/50 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Megaphone className="h-6 w-6 text-primary" />
@@ -333,7 +333,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl">
         {/* Status Tabs */}
-        <div className="flex items-center gap-1 bg-background/80 p-1 rounded-xl border border-border/50 overflow-x-auto">
+        <div className="flex items-center gap-1 bg-secondary p-1 rounded-xl border border-border overflow-x-auto">
           {[
             { key: 'pending', label: `Tasdiqlash Kutilmoqda (${counts.pending})` },
             { key: 'approved', label: `Faol (${counts.approved})` },
@@ -365,7 +365,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               setTypeFilter(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-1.5 text-xs font-medium bg-background border border-border rounded-xl text-foreground focus:outline-none focus:border-primary"
+            className="px-3 py-1.5 text-xs font-medium bg-secondary border border-border rounded-xl text-foreground focus:outline-none focus:border-primary"
           >
             <option value="all">Barcha Turlar</option>
             <option value="partner">Partner kerak</option>
@@ -379,7 +379,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Qidirish (Sarlavha, ism...)"
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-secondary border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
             />
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
           </form>
@@ -594,7 +594,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-border/50">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
           <button
             disabled={page <= 1}
             onClick={() => setPage(p => p - 1)}
@@ -644,7 +644,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="For example: Please add your Telegram username so people can contact you."
-                className="w-full h-24 p-3 text-xs bg-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full h-24 p-3 text-xs bg-secondary border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
               />
             </div>
 
@@ -670,7 +670,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       {editModalListing && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in-0">
           <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full space-y-4 my-8 shadow-lg">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Edit className="w-5 h-5 text-primary" />
                 E'lonni Tahrirlash (Admin)
@@ -689,7 +689,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                 <select
                   value={editForm.type}
                   onChange={(e) => setEditForm({ ...editForm, type: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                  className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                 >
                   <option value="partner">👥 Partner kerak</option>
                   <option value="teacher">🎓 Ustoz kerak</option>
@@ -703,7 +703,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                   type="text"
                   value={editForm.title}
                   onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                  className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                 />
               </div>
 
@@ -712,7 +712,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                 <textarea
                   value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                  className="w-full h-28 p-2.5 bg-background border border-border rounded-xl text-foreground"
+                  className="w-full h-28 p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                 />
               </div>
 
@@ -724,7 +724,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                     value={editForm.targetLevel}
                     onChange={(e) => setEditForm({ ...editForm, targetLevel: e.target.value })}
                     placeholder="IELTS 6.5+, CEFR B2..."
-                    className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                    className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                   />
                 </div>
 
@@ -733,7 +733,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                   <select
                     value={editForm.genderPreference}
                     onChange={(e) => setEditForm({ ...editForm, genderPreference: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                    className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                   >
                     <option value="any">Farqi yo'q</option>
                     <option value="male">Erkak</option>
@@ -748,7 +748,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                   type="text"
                   value={editForm.contactInfo}
                   onChange={(e) => setEditForm({ ...editForm, contactInfo: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                  className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                 />
               </div>
 
@@ -757,7 +757,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                 <select
                   value={editForm.status}
                   onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                  className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                 >
                   <option value="pending">🟡 Moderatsiya kutilmoqda (Pending)</option>
                   <option value="approved">🟢 Tasdiqlangan (Approved)</option>
@@ -772,12 +772,12 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                   value={editForm.adminNote}
                   onChange={(e) => setEditForm({ ...editForm, adminNote: e.target.value })}
                   placeholder="Moderator note, in English…"
-                  className="w-full p-2.5 bg-background border border-border rounded-xl text-foreground"
+                  className="w-full p-2.5 bg-secondary border border-border rounded-xl text-foreground"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/50">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
               <button
                 onClick={() => setEditModalListing(null)}
                 className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-accent"

@@ -70,7 +70,7 @@ export default function AdminLogin({
                   {...register('username')}
                   placeholder="admin"
                   disabled={loginLoading}
-                  className="pl-9 bg-background/50"
+                  className="pl-9 bg-secondary"
                 />
               </div>
               {errors.username && (
@@ -89,7 +89,7 @@ export default function AdminLogin({
                   {...register('password')}
                   placeholder="Admin Secret..."
                   disabled={loginLoading}
-                  className="pl-9 bg-background/50"
+                  className="pl-9 bg-secondary"
                 />
               </div>
               {errors.password && (

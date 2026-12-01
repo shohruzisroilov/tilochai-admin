@@ -443,7 +443,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                   ))}
                 </div>
 
-                <div className="rounded-lg border border-border bg-background overflow-hidden focus-within:ring-1 focus-within:ring-primary">
+                <div className="rounded-lg border border-border bg-secondary overflow-hidden focus-within:ring-1 focus-within:ring-primary">
                   <ReactQuill
                     ref={quillRef}
                     modules={modules}
@@ -465,7 +465,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
               </div>
 
               {/* Action Button & Notification Options */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg border border-border bg-background/50">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg border border-border bg-secondary">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                     <Sparkles className="h-3.5 w-3.5 text-primary" /> Tugma matni:
@@ -476,7 +476,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                     onChange={(e) => setCustomBtnText(e.target.value)}
                     placeholder="Open App"
                     maxLength={64}
-                    className="w-full h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full h-8 px-2.5 rounded-md border border-border bg-secondary text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -489,7 +489,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                     value={customBtnUrl}
                     onChange={(e) => setCustomBtnUrl(e.target.value)}
                     placeholder="Standart: Mini App URL"
-                    className="w-full h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full h-8 px-2.5 rounded-md border border-border bg-secondary text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -669,6 +669,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
           border-color: hsl(var(--border)) !important;
           min-height: 200px;
           color: hsl(var(--foreground)) !important;
+          background: hsl(var(--secondary));
           font-size: 14px;
         }
         .ql-editor {
