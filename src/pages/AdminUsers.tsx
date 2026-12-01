@@ -196,7 +196,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   return (
     <div className="space-y-4">
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-2xl animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
+        <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-lg animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
           <Sparkles className="h-4 w-4" />
           <span>{toastMessage}</span>
         </div>
@@ -212,7 +212,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                 placeholder="Ism, username, Telegram ID yoki UUID..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-9 bg-card/60"
+                className="pl-9 bg-card"
               />
             </div>
             <Button type="submit" variant="default" size="sm" className="font-semibold shadow-sm">
@@ -221,7 +221,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
           </form>
 
           {/* Filter Tabs */}
-          <div className="flex items-center rounded-xl bg-muted/60 p-1 border border-border/60">
+          <div className="flex items-center rounded-xl bg-muted/60 p-1 border border-border">
             <button
               onClick={() => {
                 setFilterMode('all');
@@ -263,7 +263,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       </div>
 
       {/* Table Card Container */}
-      <div className="rounded-2xl border border-border/80 bg-card/90 backdrop-blur-md overflow-hidden shadow-xl">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-lg">
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>
@@ -298,7 +298,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary/30 to-accent/20 border border-primary/30 flex items-center justify-center text-primary font-black text-sm flex-shrink-0 shadow-sm">
+                      <div className="h-9 w-9 rounded-xl bg-brand border border-primary/30 flex items-center justify-center text-primary font-black text-sm flex-shrink-0 shadow-sm">
                         {user.display_name?.[0]?.toUpperCase() || 'U'}
                       </div>
                       <div className="min-w-0">
@@ -316,7 +316,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                       {user.telegram_id && (
                         <div className="flex items-center gap-1.5">
                           <span className="text-[10px] text-muted-foreground uppercase font-bold w-7">TG:</span>
-                          <code className="text-xs bg-muted/80 px-2 py-0.5 rounded-lg font-mono text-foreground border border-border/60">
+                          <code className="text-xs bg-muted/80 px-2 py-0.5 rounded-lg font-mono text-foreground border border-border">
                             {user.telegram_id}
                           </code>
                           <button
@@ -463,7 +463,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
         </Table>
 
         {/* Pagination Footer */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-t border-border/80 bg-card">
+        <div className="flex items-center justify-between px-5 py-3.5 border-t border-border bg-card">
           <span className="text-xs font-medium text-muted-foreground">
             Jami: <strong className="text-foreground">{total}</strong> foydalanuvchi
           </span>

@@ -95,14 +95,14 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-2xl animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
+        <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-lg animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
           <Sparkles className="h-4 w-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Main Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/15 via-card/80 to-card p-6 shadow-xl backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-6 shadow-lg">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
       {/* Conversion Funnel Summary */}
       {stats.funnel && (
-        <Card className="glass-panel border-border/80">
+        <Card className="glass-panel border-border">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-bold">Foydalanuvchi Voronkasi (Conversion &amp; Growth)</CardTitle>
             <CardDescription className="text-xs">
@@ -282,7 +282,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                   pct: stats.totalUsers > 0 ? Math.round(((stats.funnel.referred ?? 0) / stats.totalUsers) * 100) : 0,
                 },
               ].map((step) => (
-                <div key={step.label} className="p-3 rounded-xl bg-background/50 border border-border/60">
+                <div key={step.label} className="p-3 rounded-xl bg-background/50 border border-border">
                   <div className="text-[11px] font-semibold text-muted-foreground">{step.label}</div>
                   <div className="mt-1 flex items-baseline gap-1.5">
                     <span className="text-xl font-black text-foreground">{step.val}</span>
@@ -300,7 +300,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
       {/* Quick Controls Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Daily Free Minutes Limit Card */}
-        <Card className="lg:col-span-6 glass-panel border-border/80">
+        <Card className="lg:col-span-6 glass-panel border-border">
           <CardHeader>
             <div className="flex items-center gap-2.5">
               <Sliders className="h-5 w-5 text-amber-400" />
@@ -356,7 +356,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
 
         {/* Fast Action Shortcuts */}
-        <Card className="lg:col-span-6 glass-panel border-border/80">
+        <Card className="lg:col-span-6 glass-panel border-border">
           <CardHeader>
             <div className="flex items-center gap-2.5">
               <Zap className="h-5 w-5 text-primary" />
@@ -371,7 +371,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           <CardContent className="grid grid-cols-2 gap-3">
             <Button
               variant="outline"
-              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              className="h-12 justify-start gap-3 border-border hover:border-primary/40 hover:bg-accent/60"
               onClick={() => navigate('/users')}
             >
               <Users className="h-4 w-4 text-primary" />
@@ -383,7 +383,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
             <Button
               variant="outline"
-              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              className="h-12 justify-start gap-3 border-border hover:border-primary/40 hover:bg-accent/60"
               onClick={() => navigate('/broadcast')}
             >
               <Send className="h-4 w-4 text-emerald-400" />
@@ -395,7 +395,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
             <Button
               variant="outline"
-              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              className="h-12 justify-start gap-3 border-border hover:border-primary/40 hover:bg-accent/60"
               onClick={() => navigate('/reports')}
             >
               <AlertTriangle className="h-4 w-4 text-destructive" />
@@ -407,7 +407,7 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
 
             <Button
               variant="outline"
-              className="h-12 justify-start gap-3 border-border/80 hover:border-primary/40 hover:bg-accent/60"
+              className="h-12 justify-start gap-3 border-border hover:border-primary/40 hover:bg-accent/60"
               onClick={() => navigate('/sessions')}
             >
               <MessageSquare className="h-4 w-4 text-purple-400" />

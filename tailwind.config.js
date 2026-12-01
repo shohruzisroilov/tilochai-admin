@@ -41,10 +41,18 @@ export default {
           foreground: 'hsl(var(--card-foreground))',
         },
       },
+      // Ilova bilan bir xil radius shkalasi (frontend/docs/DESIGN_SYSTEM.md).
       borderRadius: {
+        sm: '6px',
+        DEFAULT: '10px',
+        md: '10px',
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        xl: 'var(--radius)',
+        '2xl': '18px',
+        '3xl': '24px',
+      },
+      fontFamily: {
+        sans: ["'Plus Jakarta Sans'", '-apple-system', 'BlinkMacSystemFont', "'Segoe UI'", 'Roboto', 'sans-serif'],
       },
     },
   },

@@ -23,7 +23,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-in fade-in-0"
+        className="fixed inset-0 bg-black/60 transition-opacity animate-in fade-in-0"
         onClick={() => onOpenChange(false)}
       />
       <div

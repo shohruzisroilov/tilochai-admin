@@ -40,7 +40,7 @@ export default function AdminLogin({
 
   return (
     <div className="flex items-center justify-center min-h-screen w-screen bg-background p-4">
-      <Card className="w-full max-w-md bg-card/90 border-border/80 shadow-2xl backdrop-blur-md">
+      <Card className="w-full max-w-md bg-card border-border shadow-lg">
         <CardHeader className="text-center space-y-2">
           <div className="mx-auto w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
             <Rocket className="w-6 h-6 animate-pulse" />

@@ -193,7 +193,7 @@ function AdminInner() {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-lg shadow-primary/20" />
+          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-lg" />
           <span className="text-sm font-medium text-muted-foreground">Admin panel yuklanmoqda...</span>
         </div>
       </div>
@@ -225,25 +225,25 @@ function AdminInner() {
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden transition-opacity"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border/60 bg-card/90 backdrop-blur-xl transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Sidebar Header */}
         <div className="flex h-16 items-center justify-between border-b border-border/50 px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-accent/20 border border-primary/30 text-primary shadow-sm shadow-primary/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-primary-foreground">
               <Rocket className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-extrabold tracking-tight text-base text-foreground bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">
+              <span className="font-extrabold tracking-tight text-base text-foreground">
                 Tiloch
               </span>
               <span className="ml-1.5 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary border border-primary/30 uppercase">
@@ -282,7 +282,7 @@ function AdminInner() {
                 }}
                 className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-brand text-primary-foreground shadow-md shadow-primary/20 font-semibold'
+                    ? 'bg-brand text-primary-foreground shadow-md font-semibold'
                     : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
                 }`}
               >
@@ -319,7 +319,7 @@ function AdminInner() {
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/80 backdrop-blur-lg px-6">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
           <div className="flex items-center gap-4">
             <button
               className="lg:hidden text-muted-foreground hover:text-foreground p-1.5 rounded-lg border border-border bg-background"
@@ -349,7 +349,7 @@ function AdminInner() {
             <div className="relative">
               <button
                 onClick={() => setProfileDropdown(!profileDropdown)}
-                className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-card px-3 py-1.5 text-sm font-medium hover:border-primary/40 transition-all shadow-sm"
+                className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-1.5 text-sm font-medium hover:border-primary/40 transition-all shadow-sm"
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20 text-primary border border-primary/30 font-bold text-xs">
                   <ShieldCheck className="h-4 w-4" />
@@ -361,8 +361,8 @@ function AdminInner() {
               {profileDropdown && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setProfileDropdown(false)} />
-                  <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border/80 bg-card p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95">
-                    <div className="px-3 py-2 border-b border-border/60 mb-1">
+                  <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border bg-card p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95">
+                    <div className="px-3 py-2 border-b border-border mb-1">
                       <p className="text-xs font-bold text-foreground">Administrator</p>
                       <p className="text-[11px] text-muted-foreground">Tiloch Dashboard</p>
                     </div>

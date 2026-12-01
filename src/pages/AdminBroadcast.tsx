@@ -376,7 +376,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Editor Form */}
-        <Card className="lg:col-span-7 bg-card/80 border-border">
+        <Card className="lg:col-span-7 bg-card border-border">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -465,7 +465,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
               </div>
 
               {/* Action Button & Notification Options */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg border border-border/80 bg-background/50">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg border border-border bg-background/50">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                     <Sparkles className="h-3.5 w-3.5 text-primary" /> Tugma matni:
@@ -531,7 +531,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                   type="submit"
                   disabled={loading || isRunning || isOverLimit}
                   size="lg"
-                  className="font-semibold shadow-lg shadow-primary/20"
+                  className="font-semibold shadow-lg"
                 >
                   {loading || isRunning ? (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" aria-hidden="true" />
@@ -546,7 +546,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
         </Card>
 
         {/* Live Preview */}
-        <Card className="lg:col-span-5 bg-card/80 border-border">
+        <Card className="lg:col-span-5 bg-card border-border">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

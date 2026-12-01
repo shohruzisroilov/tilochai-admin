@@ -64,13 +64,13 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-2xl animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
+        <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-lg animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
           <Sparkles className="h-4 w-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/15 via-card/80 to-card p-6 shadow-xl backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-6 shadow-lg">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
         </div>
       </div>
 
-      <Card className="border-border/80 bg-card/60 backdrop-blur-sm shadow-md">
+      <Card className="border-border bg-card shadow-md">
         <CardHeader>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">

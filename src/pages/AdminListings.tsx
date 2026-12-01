@@ -253,7 +253,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
         <button
           onClick={fetchListings}
-          className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl border border-border/80 bg-card hover:bg-accent text-xs font-semibold text-foreground transition-all"
+          className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl border border-border bg-card hover:bg-accent text-xs font-semibold text-foreground transition-all"
         >
           Yangilash
         </button>
@@ -266,7 +266,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'pending'
               ? 'bg-amber-500/10 border-amber-500/40 ring-1 ring-amber-500/30 shadow-lg shadow-amber-500/5'
-              : 'bg-card border-border/60 hover:border-amber-500/30'
+              : 'bg-card border-border hover:border-amber-500/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -282,8 +282,8 @@ export default function AdminListings({ secret }: AdminListingsProps) {
           onClick={() => { setStatusFilter('approved'); setPage(1); }}
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'approved'
-              ? 'bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/30 shadow-lg shadow-emerald-500/5'
-              : 'bg-card border-border/60 hover:border-emerald-500/30'
+              ? 'bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/30 shadow-lg'
+              : 'bg-card border-border hover:border-emerald-500/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -300,7 +300,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'rejected'
               ? 'bg-rose-500/10 border-rose-500/40 ring-1 ring-rose-500/30 shadow-lg shadow-rose-500/5'
-              : 'bg-card border-border/60 hover:border-rose-500/30'
+              : 'bg-card border-border hover:border-rose-500/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -316,8 +316,8 @@ export default function AdminListings({ secret }: AdminListingsProps) {
           onClick={() => { setStatusFilter('all'); setPage(1); }}
           className={`p-4 rounded-2xl border cursor-pointer transition-all ${
             statusFilter === 'all'
-              ? 'bg-primary/10 border-primary/40 ring-1 ring-primary/30 shadow-lg shadow-primary/5'
-              : 'bg-card border-border/60 hover:border-primary/30'
+              ? 'bg-primary/10 border-primary/40 ring-1 ring-primary/30 shadow-lg'
+              : 'bg-card border-border hover:border-primary/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -331,7 +331,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       </div>
 
       {/* Filter Tabs & Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border/60 p-3 rounded-2xl">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl">
         {/* Status Tabs */}
         <div className="flex items-center gap-1 bg-background/80 p-1 rounded-xl border border-border/50 overflow-x-auto">
           {[
@@ -393,7 +393,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
           <span className="text-xs text-muted-foreground font-medium">E'lonlar yuklanmoqda...</span>
         </div>
       ) : listings.length === 0 ? (
-        <div className="bg-card border border-border/60 rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
+        <div className="bg-card border border-border rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
           <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
             <Megaphone className="w-6 h-6" />
           </div>
@@ -411,7 +411,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                 item.status === 'pending'
                   ? 'border-amber-500/40 bg-amber-500/[0.02]'
                   : item.status === 'approved'
-                  ? 'border-border/80 hover:border-primary/40'
+                  ? 'border-border hover:border-primary/40'
                   : 'border-rose-500/20 bg-rose-500/[0.02]'
               }`}
             >
@@ -617,8 +617,8 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
       {/* Rejection Modal */}
       {rejectModalListing && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in-0">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 animate-in fade-in-0">
+          <div className="bg-card border border-border rounded-2xl p-6 max-w-md w-full space-y-4 shadow-lg">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <XCircle className="w-5 h-5 text-rose-500" />
@@ -668,8 +668,8 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
       {/* Edit Modal */}
       {editModalListing && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in-0">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full space-y-4 my-8 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in-0">
+          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full space-y-4 my-8 shadow-lg">
             <div className="flex items-center justify-between border-b border-border/50 pb-3">
               <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Edit className="w-5 h-5 text-primary" />
