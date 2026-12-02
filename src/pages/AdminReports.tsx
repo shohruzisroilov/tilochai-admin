@@ -4,6 +4,7 @@ import { getAdminReports, dismissAdminReport, banAdminUser, unbanAdminUser, dele
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
+import { useToast } from '../hooks/useToast';
 
 interface AdminReportsProps {
   secret: string;
@@ -21,15 +22,11 @@ export default function AdminReports({ secret }: AdminReportsProps) {
   const [reports, setReports] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('open');
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  }
+  const { toast: toastMessage, showToast } = useToast();
 
   useEffect(() => {
     fetchReports(page, pageSize, statusFilter);
@@ -49,7 +46,12 @@ export default function AdminReports({ secret }: AdminReportsProps) {
   }
 
   async function handleBan(record: any) {
+    if (record.reported_telegram_id == null) {
+      showToast("Foydalanuvchi ma'lumoti topilmadi.");
+      return;
+    }
     if (!window.confirm(`${record.reported_name || 'Foydalanuvchi'}ni ban qilmoqchimisiz?`)) return;
+    setActionLoading(record.id);
     try {
       await banAdminUser(secret, record.reported_telegram_id);
       showToast(`${record.reported_name || 'Foydalanuvchi'} ban qilindi.`);
@@ -57,20 +59,30 @@ export default function AdminReports({ secret }: AdminReportsProps) {
       window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch {
       showToast('Ban qilishda xatolik.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleUnban(record: any) {
+    if (record.reported_telegram_id == null) {
+      showToast("Foydalanuvchi ma'lumoti topilmadi.");
+      return;
+    }
+    setActionLoading(record.id);
     try {
       await unbanAdminUser(secret, record.reported_telegram_id);
       showToast('Ban olib tashlandi.');
       fetchReports(page, pageSize, statusFilter);
     } catch {
       showToast('Ban olib tashlashda xatolik.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleDismiss(record: any) {
+    setActionLoading(record.id);
     try {
       await dismissAdminReport(secret, record.id);
       showToast('Shikoyat rad etildi.');
@@ -78,15 +90,18 @@ export default function AdminReports({ secret }: AdminReportsProps) {
       window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch {
       showToast('Amalda xatolik.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleDelete(record: any) {
-    if (!record.reported_telegram_id) {
+    if (record.reported_telegram_id == null) {
       showToast("Foydalanuvchi ma'lumoti topilmadi.");
       return;
     }
     if (!window.confirm(`${record.reported_name || 'Foydalanuvchi'}ni butunlay o'chirishni tasdiqlaysizmi?`)) return;
+    setActionLoading(record.id);
     try {
       await deleteAdminUser(secret, record.reported_telegram_id);
       showToast(`${record.reported_name || 'Foydalanuvchi'} o'chirildi.`);
@@ -94,6 +109,8 @@ export default function AdminReports({ secret }: AdminReportsProps) {
       window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch {
       showToast("O'chirishda xatolik.");
+    } finally {
+      setActionLoading(null);
     }
   }
 
@@ -185,12 +202,20 @@ export default function AdminReports({ secret }: AdminReportsProps) {
                         {r.reported_is_banned && <Badge variant="destructive">BANNED</Badge>}
                       </div>
                       <div className="text-[11px] text-muted-foreground">
-                        {r.reported_username ? `@${r.reported_username}` : '-'} · ID {r.reported_telegram_id}
+                        {r.reported_username ? `@${r.reported_username}` : '-'}
+                        {r.reported_telegram_id != null ? ` · ID ${r.reported_telegram_id}` : ''}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{REASON_LABEL[r.reason] || r.reason}</Badge>
+                    <div className="space-y-1">
+                      <Badge variant="outline">{REASON_LABEL[r.reason] || r.reason}</Badge>
+                      {r.note && (
+                        <p className="text-xs text-muted-foreground max-w-xs break-words">
+                          {r.note}
+                        </p>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="text-xs font-bold">
                     <Badge variant={r.reported_total >= 3 ? 'destructive' : r.reported_total === 2 ? 'warning' : 'outline'}>
@@ -201,7 +226,7 @@ export default function AdminReports({ secret }: AdminReportsProps) {
                     {r.reporter_name || 'Anonymous'}{r.reporter_username ? ` (@${r.reporter_username})` : ''}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {new Date(r.created_at).toLocaleString()}
+                    {new Date(r.created_at).toLocaleString('uz-UZ')}
                   </TableCell>
                   <TableCell>
                     <Badge variant={r.status === 'open' ? 'destructive' : r.status === 'reviewed' ? 'success' : 'outline'}>
@@ -210,27 +235,42 @@ export default function AdminReports({ secret }: AdminReportsProps) {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1.5">
-                      {r.reported_is_banned ? (
-                        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleUnban(r)}>
-                          <CheckCircle className="h-3.5 w-3.5 mr-1" /> Unban
-                        </Button>
-                      ) : (
-                        <Button size="sm" variant="destructive" className="h-7 text-xs" onClick={() => handleBan(r)}>
-                          <Ban className="h-3.5 w-3.5 mr-1" /> Ban
-                        </Button>
-                      )}
+                      {r.reported_telegram_id != null && (
+                        <>
+                          {r.reported_is_banned ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-xs"
+                              disabled={actionLoading === r.id}
+                              onClick={() => handleUnban(r)}
+                            >
+                              <CheckCircle className="h-3.5 w-3.5 mr-1" /> Unban
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              className="h-7 text-xs"
+                              disabled={actionLoading === r.id}
+                              onClick={() => handleBan(r)}
+                            >
+                              <Ban className="h-3.5 w-3.5 mr-1" /> Ban
+                            </Button>
+                          )}
 
-                      {r.reported_telegram_id && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          className="h-7 w-7 p-0"
-                          title="Foydalanuvchini o'chirish"
-                          aria-label="Foydalanuvchini o'chirish"
-                          onClick={() => handleDelete(r)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            className="h-7 w-7 p-0"
+                            title="Foydalanuvchini o'chirish"
+                            aria-label="Foydalanuvchini o'chirish"
+                            disabled={actionLoading === r.id}
+                            onClick={() => handleDelete(r)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
                       )}
 
                       {r.status === 'open' && (
@@ -240,6 +280,7 @@ export default function AdminReports({ secret }: AdminReportsProps) {
                           className="h-7 w-7 p-0"
                           title="Shikoyatni yopish (rad etish)"
                           aria-label="Shikoyatni yopish"
+                          disabled={actionLoading === r.id}
                           onClick={() => handleDismiss(r)}
                         >
                           <EyeOff className="h-3.5 w-3.5" />

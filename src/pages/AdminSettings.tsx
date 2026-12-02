@@ -4,6 +4,7 @@ import { getAdminSettings, updateAdminSettings } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { useToast } from '../hooks/useToast';
 
 interface AdminSettingsProps {
   secret: string;
@@ -16,14 +17,9 @@ interface AdminSettingsProps {
 export default function AdminSettings({ secret }: AdminSettingsProps) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [dailyFreeMinutes, setDailyFreeMinutes] = useState(15);
-  const [primeTimeHour, setPrimeTimeHour] = useState(20);
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  }
+  const { toast: toastMessage, showToast } = useToast();
+  const [dailyFreeMinutes, setDailyFreeMinutes] = useState('15');
+  const [primeTimeHour, setPrimeTimeHour] = useState('20');
 
   useEffect(() => {
     fetchSettings();
@@ -35,8 +31,8 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
       const res = await getAdminSettings(secret);
       if (res?.settings) {
         const s = res.settings;
-        setDailyFreeMinutes(parseInt(s.daily_free_minutes ?? '15', 10));
-        setPrimeTimeHour(parseInt(s.prime_time_hour ?? '20', 10));
+        setDailyFreeMinutes(String(s.daily_free_minutes ?? 15));
+        setPrimeTimeHour(String(s.prime_time_hour ?? 20));
       }
     } catch {
       showToast('Sozlamalarni yuklashda xatolik yuz berdi');
@@ -46,11 +42,25 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
   }
 
   async function handleSave() {
+    const freeMinTrimmed = dailyFreeMinutes.trim();
+    const freeMin = Number(freeMinTrimmed);
+    if (!freeMinTrimmed || !Number.isInteger(freeMin) || freeMin < 0 || freeMin > 1440) {
+      showToast('Kunlik bepul limit 0 dan 1440 gacha butun son bo\'lishi kerak');
+      return;
+    }
+
+    const primeTrimmed = primeTimeHour.trim();
+    const primeHr = Number(primeTrimmed);
+    if (!primeTrimmed || !Number.isInteger(primeHr) || primeHr < 0 || primeHr > 23) {
+      showToast('Prime time soati 0 dan 23 gacha butun son bo\'lishi kerak');
+      return;
+    }
+
     setSaving(true);
     try {
       await updateAdminSettings(secret, {
-        daily_free_minutes: Number(dailyFreeMinutes),
-        prime_time_hour: Number(primeTimeHour),
+        daily_free_minutes: freeMin,
+        prime_time_hour: primeHr,
       });
       showToast('✅ Sozlamalar saqlandi!');
       await fetchSettings();
@@ -115,7 +125,7 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
             <div>
               <p className="text-sm font-semibold text-foreground">Kunlik Bepul Suhbat Limiti</p>
               <p className="text-xs text-muted-foreground">
-                Hozirgi belgilangan: <strong className="text-primary font-bold">{dailyFreeMinutes} daqiqa</strong>
+                Hozirgi belgilangan: <strong className="text-primary font-bold">{dailyFreeMinutes || '—'} daqiqa</strong>
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -124,7 +134,7 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
                 min={0}
                 max={1440}
                 value={dailyFreeMinutes}
-                onChange={(e) => setDailyFreeMinutes(parseInt(e.target.value || '15', 10))}
+                onChange={(e) => setDailyFreeMinutes(e.target.value)}
                 className="w-24 text-center font-bold text-sm"
               />
               <span className="text-xs text-muted-foreground">daqiqa</span>
@@ -141,7 +151,7 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
               min={0}
               max={23}
               value={primeTimeHour}
-              onChange={(e) => setPrimeTimeHour(parseInt(e.target.value || '20', 10))}
+              onChange={(e) => setPrimeTimeHour(e.target.value)}
               className="w-24 text-center font-bold text-sm"
             />
           </div>

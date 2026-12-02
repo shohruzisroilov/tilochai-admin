@@ -22,6 +22,8 @@ import {
   updateAdminListing,
   deleteAdminListing,
 } from '../api/adminApi';
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { useToast } from '../hooks/useToast';
 
 interface AdminListingsProps {
   secret: string;
@@ -32,7 +34,8 @@ export default function AdminListings({ secret }: AdminListingsProps) {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('pending'); // default to pending for easy moderation
   const [typeFilter, setTypeFilter] = useState('all');
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [counts, setCounts] = useState({ pending: 0, approved: 0, rejected: 0, total: 0 });
@@ -54,22 +57,21 @@ export default function AdminListings({ secret }: AdminListingsProps) {
   });
 
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const { toast: message, showToast } = useToast<{ type: 'success' | 'error'; text: string }>();
 
   useEffect(() => {
-    fetchListings();
-  }, [secret, statusFilter, typeFilter, page]);
+    fetchListings(searchQuery);
+  }, [secret, statusFilter, typeFilter, searchQuery, page]);
 
-  async function fetchListings() {
+  async function fetchListings(q = searchQuery) {
     setLoading(true);
     try {
-      const data = await getAdminListings(secret, statusFilter, typeFilter, search, page, 15);
+      const data = await getAdminListings(secret, statusFilter, typeFilter, q, page, 15);
       setListings(data.listings || []);
       setTotalPages(data.totalPages || 1);
       if (data.counts) {
         setCounts(data.counts);
       }
-      window.dispatchEvent(new Event('admin:refresh-counts'));
     } catch (err: any) {
       console.error('Failed to fetch listings:', err);
       showMessage('error', 'E\'lonlarni yuklashda xatolik yuz berdi');
@@ -80,13 +82,17 @@ export default function AdminListings({ secret }: AdminListingsProps) {
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setPage(1);
-    fetchListings();
+    const next = searchInput.trim();
+    if (next === searchQuery && page === 1) {
+      fetchListings(next);
+    } else {
+      setSearchQuery(next);
+      setPage(1);
+    }
   }
 
   function showMessage(type: 'success' | 'error', text: string) {
-    setMessage({ type, text });
-    setTimeout(() => setMessage(null), 4000);
+    showToast({ type, text });
   }
 
   async function handleApprove(id: string) {
@@ -94,6 +100,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
     try {
       await updateAdminListingStatus(secret, id, 'approved');
       showMessage('success', 'E\'lon tasdiqlandi va chop etildi!');
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchListings();
     } catch (err: any) {
       showMessage('error', 'Tasdiqlashda xatolik yuz berdi');
@@ -110,6 +117,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       showMessage('success', 'E\'lon rad etildi.');
       setRejectModalListing(null);
       setRejectReason('');
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchListings();
     } catch (err: any) {
       showMessage('error', 'Rad etishda xatolik');
@@ -122,6 +130,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
     setActionLoading(id);
     try {
       await toggleAdminListingActive(secret, id);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchListings();
     } catch (err: any) {
       showMessage('error', 'Holatni o\'zgartirishda xatolik');
@@ -136,6 +145,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
     try {
       await deleteAdminListing(secret, id);
       showMessage('success', 'E\'lon o\'chirib tashlandi');
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchListings();
     } catch (err: any) {
       showMessage('error', 'O\'chirishda xatolik');
@@ -165,6 +175,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       await updateAdminListing(secret, editModalListing.id, editForm);
       showMessage('success', 'E\'lon muvaffaqiyatli tahrirlandi');
       setEditModalListing(null);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       fetchListings();
     } catch (err: any) {
       showMessage('error', 'Tahrirlashda xatolik');
@@ -177,7 +188,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
     switch (type) {
       case 'partner':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent/15 text-accent border border-accent/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
             👥 Partner kerak
           </span>
         );
@@ -252,7 +263,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
         </div>
 
         <button
-          onClick={fetchListings}
+          onClick={() => fetchListings()}
           className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl border border-border bg-card hover:bg-accent text-xs font-semibold text-foreground transition-all"
         >
           Yangilash
@@ -376,8 +387,8 @@ export default function AdminListings({ secret }: AdminListingsProps) {
           <form onSubmit={handleSearchSubmit} className="relative flex-1 sm:w-64">
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Qidirish (Sarlavha, ism...)"
               className="w-full pl-8 pr-3 py-1.5 text-xs bg-secondary border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
             />
@@ -477,12 +488,12 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                 {/* Metadata Pills (Target level, Gender preference, Contact) */}
                 <div className="flex items-center gap-2 flex-wrap pt-1">
                   {item.targetLevel && (
-                    <span className="px-2.5 py-1 rounded-lg bg-accent/80 border border-border text-[11px] font-semibold text-foreground">
+                    <span className="px-2.5 py-1 rounded-lg bg-secondary border border-border text-[11px] font-semibold text-foreground">
                       🎯 Mo'ljallangan Daraja: <strong className="text-primary">{item.targetLevel}</strong>
                     </span>
                   )}
                   {item.genderPreference && (
-                    <span className="px-2.5 py-1 rounded-lg bg-accent/80 border border-border text-[11px] font-semibold text-foreground">
+                    <span className="px-2.5 py-1 rounded-lg bg-secondary border border-border text-[11px] font-semibold text-foreground">
                       👤 Jins: {item.genderPreference === 'male' ? 'Erkak' : item.genderPreference === 'female' ? 'Ayol' : 'Farqi yo\'q'}
                     </span>
                   )}
@@ -495,7 +506,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/30 text-accent hover:bg-accent/25 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-primary/15 border border-primary/30 text-primary hover:bg-primary/25 text-[11px] font-bold flex items-center gap-1 transition-colors"
                     >
                       <MessageSquare className="w-3 h-3" />
                       <span>{item.contactInfo}</span>
@@ -526,7 +537,7 @@ export default function AdminListings({ secret }: AdminListingsProps) {
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                       item.isActive
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-accent text-muted-foreground border border-border'
+                        : 'bg-secondary text-muted-foreground border border-border'
                     }`}
                   >
                     {item.isActive ? (
@@ -616,22 +627,21 @@ export default function AdminListings({ secret }: AdminListingsProps) {
       )}
 
       {/* Rejection Modal */}
-      {rejectModalListing && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 animate-in fade-in-0">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-md w-full space-y-4 shadow-lg">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-rose-500" />
-                E'lonni Rad Etish
-              </h3>
-              <button
-                onClick={() => setRejectModalListing(null)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
+      <Dialog
+        open={Boolean(rejectModalListing)}
+        onOpenChange={(open) => {
+          if (!open) setRejectModalListing(null);
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <XCircle className="w-5 h-5 text-rose-500" />
+            <span>E'lonni Rad Etish</span>
+          </DialogTitle>
+        </DialogHeader>
 
+        {rejectModalListing && (
+          <div className="space-y-4">
             <p className="text-xs text-muted-foreground">
               Siz "<strong>{rejectModalListing.title}</strong>" sarlavhali e'lonni rad etmoqdasiz. Foydalanuvchiga rad etish sababini ko'rsatishingiz mumkin.
             </p>
@@ -648,41 +658,43 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <DialogFooter>
               <button
+                type="button"
                 onClick={() => setRejectModalListing(null)}
                 className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-accent"
               >
                 Bekor qilish
               </button>
               <button
+                type="button"
+                disabled={actionLoading !== null}
                 onClick={handleConfirmReject}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-bold transition-colors"
               >
                 Tasdiqlash va Rad Etish
               </button>
-            </div>
+            </DialogFooter>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       {/* Edit Modal */}
-      {editModalListing && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in-0">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full space-y-4 my-8 shadow-lg">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                <Edit className="w-5 h-5 text-primary" />
-                E'lonni Tahrirlash (Admin)
-              </h3>
-              <button
-                onClick={() => setEditModalListing(null)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
+      <Dialog
+        open={Boolean(editModalListing)}
+        onOpenChange={(open) => {
+          if (!open) setEditModalListing(null);
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Edit className="w-5 h-5 text-primary" />
+            <span>E'lonni Tahrirlash (Admin)</span>
+          </DialogTitle>
+        </DialogHeader>
 
+        {editModalListing && (
+          <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
             <div className="space-y-3.5 text-xs">
               <div>
                 <label className="block font-semibold text-foreground mb-1">E'lon Turi:</label>
@@ -777,23 +789,26 @@ export default function AdminListings({ secret }: AdminListingsProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+            <DialogFooter>
               <button
+                type="button"
                 onClick={() => setEditModalListing(null)}
                 className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-accent"
               >
                 Bekor qilish
               </button>
               <button
+                type="button"
+                disabled={actionLoading !== null}
                 onClick={handleConfirmEdit}
-                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand/90 text-primary-foreground text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand/90 disabled:opacity-50 text-primary-foreground text-xs font-bold transition-colors"
               >
                 Saqlash
               </button>
-            </div>
+            </DialogFooter>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 }

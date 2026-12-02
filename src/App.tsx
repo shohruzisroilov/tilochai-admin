@@ -1,4 +1,4 @@
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import {
   Users,
@@ -17,6 +17,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { getAdminStats, adminLogin, registerUnauthorizedHandler } from './api/adminApi';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
 const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
@@ -93,7 +94,8 @@ function AdminInner() {
   });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [verifying, setVerifying] = useState(false);
+  const [verifying, setVerifying] = useState(() => Boolean(secret));
+  const skipNextVerifyRef = useRef(false);
   const [profileDropdown, setProfileDropdown] = useState(false);
   const [openReportsCount, setOpenReportsCount] = useState<number>(0);
   const [pendingListingsCount, setPendingListingsCount] = useState<number>(0);
@@ -104,9 +106,12 @@ function AdminInner() {
   const activeTab = getTabKeyFromPath(location.pathname);
 
   useEffect(() => {
-    if (secret) {
-      verifySecret(secret);
+    if (!secret) return;
+    if (skipNextVerifyRef.current) {
+      skipNextVerifyRef.current = false;
+      return;
     }
+    verifySecret(secret);
   }, [secret]);
 
   useEffect(() => {
@@ -160,6 +165,7 @@ function AdminInner() {
       const { token } = await adminLogin(cleanPass);
 
       const res = await getAdminStats(token);
+      skipNextVerifyRef.current = true;
       setSecret(token);
       setIsLoggedIn(true);
       applyStatCounts(res);
@@ -178,11 +184,12 @@ function AdminInner() {
     }
   }
 
-  function handleLogout() {
+  function handleLogout(reason?: string) {
     clearStoredToken();
     setSecret('');
     setIsLoggedIn(false);
     setProfileDropdown(false);
+    setLoginError(typeof reason === 'string' ? reason : '');
   }
 
   useEffect(() => {
@@ -252,6 +259,8 @@ function AdminInner() {
             </div>
           </div>
           <button
+            type="button"
+            aria-label="Menyuni yopish"
             className="lg:hidden text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-accent"
             onClick={() => setSidebarOpen(false)}
           >
@@ -307,7 +316,7 @@ function AdminInner() {
         {/* Sidebar Footer */}
         <div className="border-t border-border p-3.5">
           <button
-            onClick={handleLogout}
+            onClick={() => handleLogout()}
             className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/15 transition-all"
           >
             <LogOut className="h-4 w-4" />
@@ -322,6 +331,8 @@ function AdminInner() {
         <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
           <div className="flex items-center gap-4">
             <button
+              type="button"
+              aria-label="Menyuni ochish"
               className="lg:hidden text-muted-foreground hover:text-foreground p-1.5 rounded-lg border border-border bg-secondary"
               onClick={() => setSidebarOpen(true)}
             >
@@ -367,7 +378,7 @@ function AdminInner() {
                       <p className="text-[11px] text-muted-foreground">Tiloch Dashboard</p>
                     </div>
                     <button
-                      onClick={handleLogout}
+                      onClick={() => handleLogout()}
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 transition-colors"
                     >
                       <LogOut className="h-3.5 w-3.5" />
@@ -382,25 +393,27 @@ function AdminInner() {
 
         {/* Page Content Container */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center py-20">
-                <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              </div>
-            }
-          >
-            <Routes>
-              <Route index element={<AdminDashboard secret={secret} />} />
-              <Route path="settings" element={<AdminSettings secret={secret} />} />
-              <Route path="listings" element={<AdminListings secret={secret} />} />
-              <Route path="users" element={<AdminUsers secret={secret} />} />
-              <Route path="sessions" element={<AdminSessions secret={secret} />} />
-              <Route path="broadcast" element={<AdminBroadcast secret={secret} />} />
-              <Route path="reviews" element={<AdminReviews secret={secret} />} />
-              <Route path="reports" element={<AdminReports secret={secret} />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
+          <ErrorBoundary>
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center py-20">
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                </div>
+              }
+            >
+              <Routes>
+                <Route index element={<AdminDashboard secret={secret} />} />
+                <Route path="settings" element={<AdminSettings secret={secret} />} />
+                <Route path="listings" element={<AdminListings secret={secret} />} />
+                <Route path="users" element={<AdminUsers secret={secret} />} />
+                <Route path="sessions" element={<AdminSessions secret={secret} />} />
+                <Route path="broadcast" element={<AdminBroadcast secret={secret} />} />
+                <Route path="reviews" element={<AdminReviews secret={secret} />} />
+                <Route path="reports" element={<AdminReports secret={secret} />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
     </div>

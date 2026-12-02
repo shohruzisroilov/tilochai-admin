@@ -22,11 +22,26 @@ import { sendAdminBroadcast, getAdminBroadcastStatus, type BroadcastJob } from '
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
+import { convertQuillHtmlToTelegramHtml } from '../lib/telegramHtml';
+
+export { convertQuillHtmlToTelegramHtml };
 
 const broadcastSchema = z.object({
-  messageText: z.string().min(5, "Xabar juda qisqa, kamida 5 ta belgi bo'lishi kerak."),
-  buttonText: z.string().max(64).optional(),
-  buttonUrl: z.string().max(512).optional(),
+  messageText: z.string().refine(
+    (val) => {
+      const plain = convertQuillHtmlToTelegramHtml(val).replace(/<[^>]*>/g, '').trim();
+      return plain.length >= 1;
+    },
+    { message: "Xabar matni bo'sh bo'lmasligi kerak." }
+  ),
+  buttonText: z.string().max(64, "Tugma matni 64 belgidan oshmasin.").optional(),
+  buttonUrl: z
+    .string()
+    .max(512, "Havola 512 belgidan oshmasin.")
+    .refine((v) => !v.trim() || /^(https|tg):\/\//i.test(v.trim()), {
+      message: "Havola https:// yoki tg:// bilan boshlanishi kerak.",
+    })
+    .optional(),
   disableNotification: z.boolean().optional(),
 });
 
@@ -36,158 +51,11 @@ interface AdminBroadcastProps {
   secret: string;
 }
 
-/**
- * Converts Quill-generated HTML into clean, Telegram-compatible HTML.
- *
- * Fixes:
- * - Replaces non-breaking spaces (\u00A0 and &nbsp;) with standard spaces so
- *   Telegram clients do not split or clip words awkwardly across lines.
- * - Separates paragraphs cleanly with \n\n without excessive runaway spacing.
- * - Formats lists cleanly (unordered as •, ordered as 1., 2.).
- * - Supports blockquotes: <blockquote>...</blockquote>.
- * - Trims inside formatting tags: <b> text </b> ->  <b>text</b>  so formatting does not break words.
- * - Safely escapes HTML entities (&, <, >) in plain text nodes.
- * - Caps multiple consecutive blank lines at 2.
- */
-export function convertQuillHtmlToTelegramHtml(html: string): string {
-  if (!html || html === '<p><br></p>' || html === '<p></p>') return '';
-
-  // 1. Immediately replace all non-breaking spaces
-  const cleanInput = html
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\u00A0/g, ' ');
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(cleanInput, 'text/html');
-
-  function cleanText(str: string): string {
-    return str
-      .replace(/\u00A0/g, ' ')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  function wrapTag(tag: string, content: string): string {
-    if (!content || !content.trim()) return content;
-    const leadingMatch = content.match(/^(\s+)/);
-    const trailingMatch = content.match(/(\s+)$/);
-    const leading = leadingMatch ? leadingMatch[1] : '';
-    const trailing = trailingMatch ? trailingMatch[1] : '';
-    const trimmed = content.trim();
-    return `${leading}<${tag}>${trimmed}</${tag}>${trailing}`;
-  }
-
-  function processNode(node: Node, listIndex?: number): string {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return cleanText(node.textContent || '');
-    }
-
-    if (node.nodeType !== Node.ELEMENT_NODE) {
-      return '';
-    }
-
-    const elem = node as HTMLElement;
-    const tagName = elem.tagName.toLowerCase();
-
-    // Check for empty paragraphs with just <br>
-    if (tagName === 'p') {
-      const isOnlyBr =
-        elem.childNodes.length === 0 ||
-        (elem.childNodes.length === 1 && (elem.childNodes[0] as HTMLElement).tagName?.toLowerCase() === 'br');
-      if (isOnlyBr) {
-        return '\n';
-      }
-    }
-
-    let innerContent = '';
-    const childNodes = Array.from(elem.childNodes);
-
-    if (tagName === 'ol') {
-      let counter = 1;
-      for (const child of childNodes) {
-        if (child.nodeType === Node.ELEMENT_NODE && (child as HTMLElement).tagName.toLowerCase() === 'li') {
-          innerContent += processNode(child, counter++);
-        } else {
-          innerContent += processNode(child);
-        }
-      }
-    } else {
-      for (const child of childNodes) {
-        innerContent += processNode(child);
-      }
-    }
-
-    switch (tagName) {
-      case 'strong':
-      case 'b':
-        return wrapTag('b', innerContent);
-      case 'em':
-      case 'i':
-        return wrapTag('i', innerContent);
-      case 'u':
-      case 'ins':
-        return wrapTag('u', innerContent);
-      case 's':
-      case 'strike':
-      case 'del':
-        return wrapTag('s', innerContent);
-      case 'code':
-        return wrapTag('code', innerContent);
-      case 'pre':
-        return `<pre>${innerContent.trim()}</pre>\n\n`;
-      case 'blockquote':
-        return `<blockquote>${innerContent.trim()}</blockquote>\n\n`;
-      case 'a': {
-        const rawHref = elem.getAttribute('href') || '';
-        const href = rawHref.trim().replace(/&/g, '&amp;');
-        if (!href || !innerContent.trim()) return innerContent;
-        return `<a href="${href}">${innerContent.trim()}</a>`;
-      }
-      case 'p':
-        return innerContent.trim() ? `${innerContent.trim()}\n\n` : '\n';
-      case 'br':
-        return '\n';
-      case 'li': {
-        const prefix = listIndex !== undefined ? `${listIndex}. ` : '• ';
-        return `${prefix}${innerContent.trim()}\n`;
-      }
-      case 'ul':
-      case 'ol':
-        return `${innerContent.trimEnd()}\n\n`;
-      case 'h1':
-      case 'h2':
-      case 'h3':
-      case 'h4':
-      case 'h5':
-      case 'h6':
-        return innerContent.trim() ? `<b>${innerContent.trim()}</b>\n\n` : '';
-      case 'div':
-        return innerContent ? `${innerContent}\n` : '';
-      default:
-        return innerContent;
-    }
-  }
-
-  let result = '';
-  for (let i = 0; i < doc.body.childNodes.length; i++) {
-    result += processNode(doc.body.childNodes[i]);
-  }
-
-  return result
-    .replace(/\r\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
 const QUICK_EMOJIS = ['📢', '🔔', '🚀', '🎁', '✨', '👉', '⚡', '🎉', '💡', '⚠️', '💬', '🌐', '🤝', '🔥'];
 
 export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
   const [loading, setLoading] = useState(false);
   const [textValue, setTextValue] = useState('');
-  const [customBtnText, setCustomBtnText] = useState('Open App');
-  const [customBtnUrl, setCustomBtnUrl] = useState('');
-  const [silentMode, setSilentMode] = useState(false);
 
   /** The running or last-finished job. Drives the progress dialog. */
   const [job, setJob] = useState<BroadcastJob | null>(null);
@@ -197,6 +65,8 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
   const quillRef = useRef<any>(null);
 
   const {
+    register,
+    watch,
     setValue,
     handleSubmit,
     reset,
@@ -210,6 +80,8 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
       disableNotification: false,
     },
   });
+
+  const watchButtonText = watch('buttonText');
 
   const modules = {
     toolbar: [
@@ -351,9 +223,9 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
       const res = await sendAdminBroadcast(secret, {
         message: formattedHtml,
         parseMode: 'HTML',
-        buttonText: customBtnText.trim() || 'Open App',
-        buttonUrl: customBtnUrl.trim() || undefined,
-        disableNotification: silentMode,
+        buttonText: data.buttonText?.trim() || 'Open App',
+        buttonUrl: data.buttonUrl?.trim() || undefined,
+        disableNotification: Boolean(data.disableNotification),
       });
       setJob(res.job);
       setResultOpen(true);
@@ -361,10 +233,12 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
       handleClear();
     } catch (err: any) {
       const status = err?.response?.status;
+      const detailMsg = status === 400 ? err?.response?.data?.details?.[0]?.message : undefined;
       setStartError(
         status === 409
           ? "Hozir boshqa e'lon tarqatilmoqda. U tugagach qayta urinib ko'ring."
-          : err?.response?.data?.error ||
+          : detailMsg ||
+              err?.response?.data?.error ||
               "E'lonni boshlab bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring."
       );
     } finally {
@@ -472,12 +346,16 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                   </label>
                   <input
                     type="text"
-                    value={customBtnText}
-                    onChange={(e) => setCustomBtnText(e.target.value)}
+                    {...register('buttonText')}
                     placeholder="Open App"
                     maxLength={64}
                     className="w-full h-8 px-2.5 rounded-md border border-border bg-secondary text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                   />
+                  {errors.buttonText && (
+                    <p className="text-xs text-destructive" role="alert">
+                      {errors.buttonText.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-1">
@@ -485,20 +363,23 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
                     <LinkIcon className="h-3.5 w-3.5 text-primary" /> Maxsus havola (ixtiyoriy):
                   </label>
                   <input
-                    type="url"
-                    value={customBtnUrl}
-                    onChange={(e) => setCustomBtnUrl(e.target.value)}
+                    type="text"
+                    {...register('buttonUrl')}
                     placeholder="Standart: Mini App URL"
                     className="w-full h-8 px-2.5 rounded-md border border-border bg-secondary text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                   />
+                  {errors.buttonUrl && (
+                    <p className="text-xs text-destructive" role="alert">
+                      {errors.buttonUrl.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="sm:col-span-2 pt-1">
                   <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
                     <input
                       type="checkbox"
-                      checked={silentMode}
-                      onChange={(e) => setSilentMode(e.target.checked)}
+                      {...register('disableNotification')}
                       className="rounded border-border text-primary focus:ring-primary"
                     />
                     <BellOff className="h-3.5 w-3.5 text-muted-foreground" />
@@ -572,7 +453,7 @@ export default function AdminBroadcast({ secret }: AdminBroadcastProps) {
 
                 {/* Inline button */}
                 <div className="rounded-xl bg-[#2b5278] hover:bg-[#346291] transition-colors py-2 text-center text-xs font-semibold text-white cursor-pointer select-none shadow-sm flex items-center justify-center gap-1.5">
-                  <span>{customBtnText.trim() || 'Open App'}</span>
+                  <span>{(watchButtonText || '').trim() || 'Open App'}</span>
                 </div>
 
                 {/* Telegram timestamp & double check */}

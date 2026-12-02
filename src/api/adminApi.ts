@@ -7,10 +7,10 @@ import axios from 'axios';
  * u index.html qaytarardi va xato "server javob bermadi" ko'rinishida chiqardi.
  */
 function resolveBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_URL?.trim();
+  const configured = import.meta.env?.VITE_API_URL?.trim();
   if (configured) return configured;
 
-  if (import.meta.env.PROD) {
+  if (import.meta.env?.PROD) {
     // vite.config.ts fails the build when this is missing. Reaching here means the
     // panel will 404 against Vercel's catch-all rewrite — say so plainly.
     console.error(
@@ -23,22 +23,29 @@ function resolveBaseUrl(): string {
 
 const BASE_URL = resolveBaseUrl();
 
-let onUnauthorizedCallback: (() => void) | null = null;
+export const SESSION_EXPIRED_MESSAGE = 'Sessiya muddati tugadi, qayta kiring.';
 
-export function registerUnauthorizedHandler(cb: () => void): () => void {
+let onUnauthorizedCallback: ((reason?: string) => void) | null = null;
+
+export function registerUnauthorizedHandler(cb: (reason?: string) => void): () => void {
   onUnauthorizedCallback = cb;
   return () => {
     if (onUnauthorizedCallback === cb) onUnauthorizedCallback = null;
   };
 }
 
-axios.interceptors.response.use(
+export const api = axios.create({
+  baseURL: BASE_URL,
+  timeout: 15_000,
+});
+
+api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status;
     const url = String(error?.config?.url || '');
     if ((status === 401 || status === 403) && !url.includes('/admin/login')) {
-      onUnauthorizedCallback?.();
+      onUnauthorizedCallback?.(SESSION_EXPIRED_MESSAGE);
     }
     return Promise.reject(error);
   }
@@ -54,10 +61,10 @@ const headers = (token: string) => ({
 
 /** Exchanges the admin secret for a session token. The secret is never stored. */
 export const adminLogin = (secret: string): Promise<{ token: string; expiresIn: string }> =>
-  axios.post(`${BASE_URL}/admin/login`, { secret }).then((r) => r.data);
+  api.post('/admin/login', { secret }).then((r) => r.data);
 
 export const getAdminStats = (token: string) =>
-  axios.get(`${BASE_URL}/admin/stats`, { headers: headers(token) }).then((r) => r.data);
+  api.get('/admin/stats', { headers: headers(token) }).then((r) => r.data);
 
 export interface SourceFunnelRow {
   source: string;
@@ -68,18 +75,18 @@ export interface SourceFunnelRow {
 }
 
 export const getAdminSourceStats = (token: string, days = 30): Promise<{ days: number; sources: SourceFunnelRow[] }> =>
-  axios.get(`${BASE_URL}/admin/stats/sources`, { headers: headers(token), params: { days } }).then((r) => r.data);
+  api.get('/admin/stats/sources', { headers: headers(token), params: { days } }).then((r) => r.data);
 
 export const getAdminSettings = (token: string) =>
-  axios.get(`${BASE_URL}/admin/settings`, { headers: headers(token) }).then((r) => r.data);
+  api.get('/admin/settings', { headers: headers(token) }).then((r) => r.data);
 
 export const updateAdminSettings = (token: string, body: Record<string, any>) =>
-  axios.put(`${BASE_URL}/admin/settings`, body, { headers: headers(token) }).then((r) => r.data);
+  api.put('/admin/settings', body, { headers: headers(token) }).then((r) => r.data);
 
 export const getAdminUsers = (token: string, q = '', page = 1, limit = 10, filter = '') =>
-  axios
+  api
     .get(
-      `${BASE_URL}/admin/users?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`,
+      `/admin/users?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`,
       {
         headers: headers(token),
       }
@@ -87,37 +94,37 @@ export const getAdminUsers = (token: string, q = '', page = 1, limit = 10, filte
     .then((r) => r.data);
 
 export const getAdminSessions = (token: string, page = 1, limit = 10) =>
-  axios
-    .get(`${BASE_URL}/admin/sessions?page=${page}&limit=${limit}`, { headers: headers(token) })
+  api
+    .get(`/admin/sessions?page=${page}&limit=${limit}`, { headers: headers(token) })
     .then((r) => r.data);
 
 export const grantAdminPremium = (token: string, identifier: string | number, months: number, isUserId = false) =>
-  axios
+  api
     .post(
-      `${BASE_URL}/admin/premium`,
+      '/admin/premium',
       isUserId ? { user_id: String(identifier), months } : { telegram_id: identifier, months },
       { headers: headers(token) }
     )
     .then((r) => r.data);
 
 export const revokeAdminPremium = (token: string, telegramId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/revoke`, { telegram_id: telegramId }, { headers: headers(token) })
+  api
+    .post('/admin/revoke', { telegram_id: telegramId }, { headers: headers(token) })
     .then((r) => r.data);
 
 export const resetAdminLimit = (token: string, telegramId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/reset-limit`, { telegram_id: telegramId }, { headers: headers(token) })
+  api
+    .post('/admin/reset-limit', { telegram_id: telegramId }, { headers: headers(token) })
     .then((r) => r.data);
 
 export const cleanupAdminBlockedUsers = (token: string) =>
-  axios
-    .post(`${BASE_URL}/admin/cleanup-blocked`, {}, { headers: headers(token) })
+  api
+    .post('/admin/cleanup-blocked', {}, { headers: headers(token) })
     .then((r) => r.data);
 
 export const endAdminSession = (token: string, sessionId: number | string) =>
-  axios
-    .post(`${BASE_URL}/admin/sessions/${sessionId}/end`, {}, { headers: headers(token) })
+  api
+    .post(`/admin/sessions/${sessionId}/end`, {}, { headers: headers(token) })
     .then((r) => r.data);
 
 /**
@@ -156,62 +163,62 @@ export const sendAdminBroadcast = (
       ? { message: payloadOrMessage, parseMode }
       : payloadOrMessage;
 
-  return axios
-    .post(`${BASE_URL}/admin/broadcast`, body, { headers: headers(token) })
+  return api
+    .post('/admin/broadcast', body, { headers: headers(token) })
     .then((r) => r.data);
 };
 
 export const getAdminBroadcastStatus = (token: string): Promise<{ job: BroadcastJob | null }> =>
-  axios
-    .get(`${BASE_URL}/admin/broadcast/status`, { headers: headers(token) })
+  api
+    .get('/admin/broadcast/status', { headers: headers(token) })
     .then((r) => r.data);
 
 export const getAdminReviews = (token: string, page = 1, limit = 10) =>
-  axios
-    .get(`${BASE_URL}/admin/reviews?page=${page}&limit=${limit}`, { headers: headers(token) })
+  api
+    .get(`/admin/reviews?page=${page}&limit=${limit}`, { headers: headers(token) })
     .then((r) => r.data);
 
 export const approveAdminReview = (token: string, reviewId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/reviews/${reviewId}/approve`, {}, { headers: headers(token) })
+  api
+    .post(`/admin/reviews/${reviewId}/approve`, {}, { headers: headers(token) })
     .then((r) => r.data);
 
 export const rejectAdminReview = (token: string, reviewId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/reviews/${reviewId}/reject`, {}, { headers: headers(token) })
+  api
+    .post(`/admin/reviews/${reviewId}/reject`, {}, { headers: headers(token) })
     .then((r) => r.data);
 
 export const deleteAdminReview = (token: string, reviewId: string | number) =>
-  axios
-    .delete(`${BASE_URL}/admin/reviews/${reviewId}`, { headers: headers(token) })
+  api
+    .delete(`/admin/reviews/${reviewId}`, { headers: headers(token) })
     .then((r) => r.data);
 
 export const getAdminReports = (token: string, page = 1, limit = 10, status = '') =>
-  axios
+  api
     .get(
-      `${BASE_URL}/admin/reports?page=${page}&limit=${limit}${status ? `&status=${status}` : ''}`,
+      `/admin/reports?page=${page}&limit=${limit}${status ? `&status=${status}` : ''}`,
       { headers: headers(token) }
     )
     .then((r) => r.data);
 
 export const dismissAdminReport = (token: string, reportId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/reports/${reportId}/dismiss`, {}, { headers: headers(token) })
+  api
+    .post(`/admin/reports/${reportId}/dismiss`, {}, { headers: headers(token) })
     .then((r) => r.data);
 
 export const banAdminUser = (token: string, telegramId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/users/ban`, { telegram_id: telegramId }, { headers: headers(token) })
+  api
+    .post('/admin/users/ban', { telegram_id: telegramId }, { headers: headers(token) })
     .then((r) => r.data);
 
 export const unbanAdminUser = (token: string, telegramId: string | number) =>
-  axios
-    .post(`${BASE_URL}/admin/users/unban`, { telegram_id: telegramId }, { headers: headers(token) })
+  api
+    .post('/admin/users/unban', { telegram_id: telegramId }, { headers: headers(token) })
     .then((r) => r.data);
 
 export const deleteAdminUser = (token: string, telegramId: string | number) =>
-  axios
-    .delete(`${BASE_URL}/admin/users/${telegramId}`, { headers: headers(token) })
+  api
+    .delete(`/admin/users/${telegramId}`, { headers: headers(token) })
     .then((r) => r.data);
 
 // ─── Admin Partner Listings Moderation ───────────────────────────────────────
@@ -223,9 +230,9 @@ export const getAdminListings = (
   page = 1,
   limit = 15
 ) =>
-  axios
+  api
     .get(
-      `${BASE_URL}/admin/listings?status=${status}&type=${type}&search=${encodeURIComponent(search)}&page=${page}&limit=${limit}`,
+      `/admin/listings?status=${status}&type=${type}&search=${encodeURIComponent(search)}&page=${page}&limit=${limit}`,
       { headers: headers(token) }
     )
     .then((r) => r.data);
@@ -236,25 +243,25 @@ export const updateAdminListingStatus = (
   status: 'approved' | 'rejected',
   adminNote?: string
 ) =>
-  axios
+  api
     .patch(
-      `${BASE_URL}/admin/listings/${id}/status`,
+      `/admin/listings/${id}/status`,
       { status, adminNote },
       { headers: headers(token) }
     )
     .then((r) => r.data);
 
 export const toggleAdminListingActive = (token: string, id: string) =>
-  axios
-    .patch(`${BASE_URL}/admin/listings/${id}/toggle-active`, {}, { headers: headers(token) })
+  api
+    .patch(`/admin/listings/${id}/toggle-active`, {}, { headers: headers(token) })
     .then((r) => r.data);
 
 export const updateAdminListing = (token: string, id: string, body: Record<string, any>) =>
-  axios
-    .put(`${BASE_URL}/admin/listings/${id}`, body, { headers: headers(token) })
+  api
+    .put(`/admin/listings/${id}`, body, { headers: headers(token) })
     .then((r) => r.data);
 
 export const deleteAdminListing = (token: string, id: string) =>
-  axios
-    .delete(`${BASE_URL}/admin/listings/${id}`, { headers: headers(token) })
+  api
+    .delete(`/admin/listings/${id}`, { headers: headers(token) })
     .then((r) => r.data);

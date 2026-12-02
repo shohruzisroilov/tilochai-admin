@@ -32,6 +32,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '.
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
+import { useToast } from '../hooks/useToast';
 
 const premiumSchema = z.object({
   months: z.number().min(1, 'Kamida 1 oy').max(12, 'Maksimum 12 oy'),
@@ -58,17 +59,13 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
 
   const [premiumModalVisible, setPremiumModalVisible] = useState(false);
   const [selectedUserForPremium, setSelectedUserForPremium] = useState<any>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [actionLoading, setActionLoading] = useState<string | number | null>(null);
+  const { toast: toastMessage, showToast } = useToast();
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm<PremiumFormData>({
     resolver: zodResolver(premiumSchema),
     defaultValues: { months: 1 },
   });
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  }
 
   useEffect(() => {
     fetchUsers(page, pageSize, searchQuery, filterMode);
@@ -116,30 +113,37 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
   }
 
   async function handleRevokePremium(telegramId: string | number) {
-    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    if (telegramId == null || telegramId === '') { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    setActionLoading(telegramId);
     try {
       await revokeAdminPremium(secret, telegramId);
       showToast('Premium statusi bekor qilindi.');
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast('Premium bekor qilishda xatolik yuz berdi.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleResetLimit(telegramId: string | number) {
-    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    if (telegramId == null || telegramId === '') { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    setActionLoading(telegramId);
     try {
       await resetAdminLimit(secret, telegramId);
       showToast('Foydalanuvchi limiti 0 daqiqaga reset qilindi.');
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast('Limitni tozalashda xatolik yuz berdi.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleDeleteUser(telegramId: string | number, name: string) {
-    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    if (telegramId == null || telegramId === '') { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni o'chirishni tasdiqlaysizmi?`)) return;
+    setActionLoading(telegramId);
     try {
       await deleteAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) o'chirildi.`);
@@ -147,12 +151,15 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Foydalanuvchini o'chirishda xatolik yuz berdi.");
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleBanUser(telegramId: string | number, name: string) {
-    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    if (telegramId == null || telegramId === '') { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni bloklash (ban qilish)ni tasdiqlaysizmi?`)) return;
+    setActionLoading(telegramId);
     try {
       await banAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) bloklandi.`);
@@ -160,12 +167,15 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Foydalanuvchini bloklashda xatolik yuz berdi.");
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleUnbanUser(telegramId: string | number, name: string) {
-    if (!telegramId) { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
+    if (telegramId == null || telegramId === '') { showToast('Foydalanuvchida Telegram ID mavjud emas.'); return; }
     if (!window.confirm(`Foydalanuvchi (${name || telegramId}) ni bandan chiqarishni tasdiqlaysizmi?`)) return;
+    setActionLoading(telegramId);
     try {
       await unbanAdminUser(secret, telegramId);
       showToast(`Foydalanuvchi (${name || telegramId}) bandan chiqarildi.`);
@@ -173,6 +183,8 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       fetchUsers(page, pageSize, searchQuery, filterMode);
     } catch {
       showToast("Bandan chiqarishda xatolik yuz berdi.");
+    } finally {
+      setActionLoading(null);
     }
   }
 
@@ -182,6 +194,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
       setLoading(true);
       const res = await cleanupAdminBlockedUsers(secret);
       showToast(res.message || `${res.count} ta foydalanuvchi tozalandi.`);
+      window.dispatchEvent(new Event('admin:refresh-counts'));
       setPage(1);
       fetchUsers(1, pageSize, searchQuery, filterMode);
     } catch {
@@ -313,7 +326,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-1">
-                      {user.telegram_id && (
+                      {user.telegram_id != null && (
                         <div className="flex items-center gap-1.5">
                           <span className="text-[10px] text-muted-foreground uppercase font-bold w-7">TG:</span>
                           <code className="text-xs bg-muted/80 px-2 py-0.5 rounded-lg font-mono text-foreground border border-border">
@@ -394,6 +407,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                         variant="secondary"
                         className="h-7 text-xs font-semibold"
                         onClick={() => {
+                          reset({ months: 1 });
                           setSelectedUserForPremium(user);
                           setPremiumModalVisible(true);
                         }}
@@ -406,6 +420,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                           size="sm"
                           variant="ghost"
                           className="h-7 text-xs text-amber-400 hover:text-amber-300"
+                          disabled={actionLoading != null && actionLoading === user.telegram_id}
                           onClick={() => handleRevokePremium(user.telegram_id)}
                           title="Premium olib tashlash"
                         >
@@ -418,6 +433,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                           size="sm"
                           variant="outline"
                           className="h-7 text-xs text-emerald-400 hover:text-emerald-300 border-emerald-500/30"
+                          disabled={actionLoading != null && actionLoading === user.telegram_id}
                           onClick={() => handleUnbanUser(user.telegram_id, user.display_name)}
                           title="Bandan chiqarish"
                         >
@@ -428,6 +444,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                           size="sm"
                           variant="outline"
                           className="h-7 text-xs text-rose-400 hover:text-rose-300 border-rose-500/30"
+                          disabled={actionLoading != null && actionLoading === user.telegram_id}
                           onClick={() => handleBanUser(user.telegram_id, user.display_name)}
                           title="Foydalanuvchini ban qilish"
                         >
@@ -439,6 +456,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                         size="sm"
                         variant="outline"
                         className="h-7 text-xs"
+                        disabled={actionLoading != null && actionLoading === user.telegram_id}
                         onClick={() => handleResetLimit(user.telegram_id)}
                         title="Limitni 0 ga reset qilish"
                       >
@@ -449,6 +467,7 @@ export default function AdminUsers({ secret }: AdminUsersProps) {
                         size="sm"
                         variant="destructive"
                         className="h-7 text-xs px-2"
+                        disabled={actionLoading != null && actionLoading === user.telegram_id}
                         onClick={() => handleDeleteUser(user.telegram_id, user.display_name)}
                         title="Foydalanuvchini o'chirish"
                       >

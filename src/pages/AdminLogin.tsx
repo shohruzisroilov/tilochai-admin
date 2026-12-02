@@ -8,7 +8,7 @@ import { Input } from '../components/ui/input';
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Username kiriting'),
-  password: z.string().min(1, 'Admin Secret is required'),
+  password: z.string().min(1, 'Admin Secret kiriting'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -47,7 +47,7 @@ export default function AdminLogin({
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Tiloch Admin</CardTitle>
           <CardDescription className="text-sm text-muted-foreground">
-            Enter your credentials to manage application data
+            Tizim ma&apos;lumotlarini boshqarish uchun ma&apos;lumotlarni kiriting
           </CardDescription>
         </CardHeader>
 
@@ -80,7 +80,7 @@ export default function AdminLogin({
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Password (Admin Secret)
+                Parol (Admin Secret)
               </label>
               <div className="relative">
                 <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -101,17 +101,17 @@ export default function AdminLogin({
               {loginLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  Logging in...
+                  Kirilmoqda...
                 </>
               ) : (
-                'Login'
+                'Kirish'
               )}
             </Button>
           </form>
 
           {handleExit && (
             <Button variant="ghost" className="w-full text-xs text-muted-foreground" onClick={handleExit}>
-              Exit Admin Panel
+              Admin paneldan chiqish
             </Button>
           )}
         </CardContent>

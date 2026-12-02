@@ -9,6 +9,7 @@ import {
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
+import { useToast } from '../hooks/useToast';
 
 interface AdminReviewsProps {
   secret: string;
@@ -18,15 +19,11 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
   const [reviews, setReviews] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState<string | number | null>(null);
 
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  }
+  const { toast: toastMessage, showToast } = useToast();
 
   useEffect(() => {
     fetchReviews(page, pageSize);
@@ -46,33 +43,42 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
   }
 
   async function handleApprove(reviewId: string | number) {
+    setActionLoading(reviewId);
     try {
       await approveAdminReview(secret, reviewId);
       showToast('Sharh tasdiqlandi.');
       fetchReviews(page, pageSize);
     } catch {
       showToast('Sharhni tasdiqlashda xatolik yuz berdi.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleReject(reviewId: string | number) {
+    setActionLoading(reviewId);
     try {
       await rejectAdminReview(secret, reviewId);
       showToast('Sharh tasdiqlash bekor qilindi.');
       fetchReviews(page, pageSize);
     } catch {
       showToast('Sharhni rad etishda xatolik yuz berdi.');
+    } finally {
+      setActionLoading(null);
     }
   }
 
   async function handleDelete(reviewId: string | number) {
     if (!window.confirm('Sharhni o\'chirishni tasdiqlaysizmi?')) return;
+    setActionLoading(reviewId);
     try {
       await deleteAdminReview(secret, reviewId);
       showToast("Sharh o'chirildi.");
       fetchReviews(page, pageSize);
     } catch {
       showToast("Sharhni o'chirishda xatolik yuz berdi.");
+    } finally {
+      setActionLoading(null);
     }
   }
 
@@ -146,7 +152,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                     {rev.comment ? `"${rev.comment}"` : <span className="text-muted-foreground italic">Faqat reyting</span>}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {new Date(rev.created_at).toLocaleString()}
+                    {new Date(rev.created_at).toLocaleString('uz-UZ')}
                   </TableCell>
                   <TableCell>
                     <Badge variant={rev.is_approved ? 'success' : 'warning'}>
@@ -162,6 +168,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                           className="h-7 w-7 p-0 bg-emerald-600 hover:bg-emerald-500"
                           title="Sharhni tasdiqlash"
                           aria-label="Sharhni tasdiqlash"
+                          disabled={actionLoading === rev.id}
                           onClick={() => handleApprove(rev.id)}
                         >
                           <Check className="h-3.5 w-3.5" />
@@ -173,6 +180,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                           className="h-7 w-7 p-0 text-amber-400 hover:text-amber-300"
                           title="Tasdiqlashni bekor qilish"
                           aria-label="Tasdiqlashni bekor qilish"
+                          disabled={actionLoading === rev.id}
                           onClick={() => handleReject(rev.id)}
                         >
                           <X className="h-3.5 w-3.5" />
@@ -184,6 +192,7 @@ export default function AdminReviews({ secret }: AdminReviewsProps) {
                         className="h-7 w-7 p-0"
                         title="Sharhni o'chirish"
                         aria-label="Sharhni o'chirish"
+                        disabled={actionLoading === rev.id}
                         onClick={() => handleDelete(rev.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

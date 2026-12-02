@@ -23,6 +23,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../co
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import SourceFunnelCard from '../components/SourceFunnelCard';
+import { useToast } from '../hooks/useToast';
 
 interface AdminDashboardProps {
   secret: string;
@@ -40,29 +41,26 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     paymentsTotal: 0,
   });
   const [loading, setLoading] = useState(false);
-  const [freeMinutes, setFreeMinutes] = useState<number>(15);
+  const [freeMinutesInput, setFreeMinutesInput] = useState<string>('15');
   const [savingFree, setSavingFree] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const { toast: toastMessage, showToast } = useToast();
 
   const navigate = useNavigate();
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  }
 
   useEffect(() => {
     fetchStats();
     fetchSettings();
   }, [secret]);
 
-  async function fetchStats() {
+  async function fetchStats(): Promise<boolean> {
     setLoading(true);
     try {
       const res = await getAdminStats(secret);
       setStats(res.stats || {});
+      return true;
     } catch {
       showToast('Statistikalarni yuklashda xatolik yuz berdi.');
+      return false;
     } finally {
       setLoading(false);
     }
@@ -71,9 +69,9 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
   async function fetchSettings() {
     try {
       const res = await getAdminSettings(secret);
-      setFreeMinutes(parseInt(res.settings.daily_free_minutes ?? '15', 10));
+      setFreeMinutesInput(String(res.settings?.daily_free_minutes ?? 15));
     } catch {
-      // Fallback
+      showToast('Sozlamalarni yuklashda xatolik yuz berdi.');
     }
   }
 
@@ -81,13 +79,23 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
     setSavingFree(true);
     try {
       await updateAdminSettings(secret, { daily_free_minutes: val });
-      setFreeMinutes(val);
+      setFreeMinutesInput(String(val));
       showToast(val === 0 ? 'Kunlik limit olib tashlandi' : `Kunlik limit ${val} daqiqa qilib belgilandi`);
     } catch {
       showToast('Saqlashda xatolik.');
     } finally {
       setSavingFree(false);
     }
+  }
+
+  function handleSaveFreeInput() {
+    const trimmed = freeMinutesInput.trim();
+    const parsed = Number(trimmed);
+    if (!trimmed || !Number.isInteger(parsed) || parsed < 0 || parsed > 1440) {
+      showToast('Kunlik limit 0 dan 1440 gacha butun son bo\'lishi kerak.');
+      return;
+    }
+    saveFreeMinutes(parsed);
   }
 
   return (
@@ -119,9 +127,9 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
           <Button
             variant="outline"
             className="border-primary/30 hover:bg-primary/10 shadow-sm"
-            onClick={() => {
-              fetchStats();
-              showToast('Statistikalar yangilandi.');
+            onClick={async () => {
+              const ok = await fetchStats();
+              if (ok) showToast('Statistikalar yangilandi.');
             }}
             disabled={loading}
           >
@@ -302,13 +310,13 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                   type="number"
                   min={0}
                   max={1440}
-                  value={freeMinutes}
-                  onChange={(e) => setFreeMinutes(parseInt(e.target.value, 10) || 0)}
+                  value={freeMinutesInput}
+                  onChange={(e) => setFreeMinutesInput(e.target.value)}
                   className="w-28 text-sm font-semibold"
                 />
                 <span className="text-xs font-semibold text-muted-foreground">daqiqa</span>
               </div>
-              <Button size="sm" disabled={savingFree} onClick={() => saveFreeMinutes(freeMinutes)}>
+              <Button size="sm" disabled={savingFree} onClick={handleSaveFreeInput}>
                 Saqlash
               </Button>
             </div>
@@ -325,7 +333,11 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
                   <Button
                     key={preset.val}
                     size="sm"
-                    variant={freeMinutes === preset.val ? 'default' : 'outline'}
+                    variant={
+                      freeMinutesInput.trim() !== '' && Number(freeMinutesInput) === preset.val
+                        ? 'default'
+                        : 'outline'
+                    }
                     className="h-7 text-xs"
                     onClick={() => saveFreeMinutes(preset.val)}
                     disabled={savingFree}
@@ -403,11 +415,11 @@ export default function AdminDashboard({ secret }: AdminDashboardProps) {
         </Card>
       </div>
 
+      <SourceFunnelCard token={secret} />
+
       {/* 100% Bepul Platforma Holati */}
       <Card className="glass-panel border-emerald-500/40 bg-emerald-500/5">
-        <SourceFunnelCard token={secret} />
-
-      <CardHeader>
+        <CardHeader>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <ShieldCheck className="h-5 w-5" />

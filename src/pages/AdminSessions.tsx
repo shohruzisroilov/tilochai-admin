@@ -4,6 +4,7 @@ import { getAdminSessions, endAdminSession } from '../api/adminApi';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
+import { useToast } from '../hooks/useToast';
 
 interface AdminSessionsProps {
   secret: string;
@@ -13,15 +14,11 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
   const [sessions, setSessions] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [endingId, setEndingId] = useState<number | string | null>(null);
 
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  }
+  const { toast: toastMessage, showToast } = useToast();
 
   useEffect(() => {
     fetchSessions(page, pageSize);
@@ -42,12 +39,15 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
 
   async function handleEndSession(sessionId: number | string) {
     if (!window.confirm('Ushbu faol suhbatni majburiy yakunlamoqchimisiz?')) return;
+    setEndingId(sessionId);
     try {
       await endAdminSession(secret, sessionId);
       showToast('Suhbat majburiy yakunlandi.');
       fetchSessions(page, pageSize);
     } catch {
       showToast('Suhbatni yakunlashda xatolik yuz berdi.');
+    } finally {
+      setEndingId(null);
     }
   }
 
@@ -102,10 +102,11 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
               </TableRow>
             ) : (
               sessions.map((sess, idx) => {
-                const duration =
+                const rawDuration =
                   sess.ended_at && sess.started_at
                     ? Math.floor((new Date(sess.ended_at).getTime() - new Date(sess.started_at).getTime()) / 1000)
                     : 0;
+                const duration = Math.max(0, Number.isFinite(rawDuration) ? rawDuration : 0);
 
                 return (
                   <TableRow key={sess.id} className="hover:bg-accent/40 transition-colors">
@@ -134,11 +135,13 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {new Date(sess.started_at).toLocaleString()}
+                      {sess.started_at ? new Date(sess.started_at).toLocaleString('uz-UZ') : '-'}
                     </TableCell>
                     <TableCell className="text-xs font-medium">
                       {sess.status === 'active' ? (
                         <Badge variant="warning">Faol...</Badge>
+                      ) : !sess.started_at || !sess.ended_at ? (
+                        '-'
                       ) : duration < 60 ? (
                         `${duration}s`
                       ) : (
@@ -166,6 +169,7 @@ export default function AdminSessions({ secret }: AdminSessionsProps) {
                           size="sm"
                           variant="destructive"
                           className="h-7 text-xs"
+                          disabled={endingId === sess.id}
                           onClick={() => handleEndSession(sess.id)}
                         >
                           <PhoneOff className="h-3.5 w-3.5 mr-1" /> Tugatish
