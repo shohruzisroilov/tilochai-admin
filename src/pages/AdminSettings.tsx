@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, RefreshCw, Save, Sliders, Clock } from 'lucide-react';
+import { Sparkles, RefreshCw, Save, Clock } from 'lucide-react';
 import { getAdminSettings, updateAdminSettings } from '../api/adminApi';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -72,7 +72,7 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-4 max-w-3xl">
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 rounded-xl bg-brand text-primary-foreground px-4 py-3 text-sm font-semibold shadow-lg animate-in slide-in-from-top-2 border border-primary-foreground/20 flex items-center gap-2">
           <Sparkles className="h-4 w-4" />
@@ -80,44 +80,23 @@ export default function AdminSettings({ secret }: AdminSettingsProps) {
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-6 shadow-lg">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-primary/20 text-primary border border-primary/30">
-                <Sliders className="h-5 w-5" />
-              </div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-foreground">Tizim Sozlamalari</h2>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-xl">
-              Bepul foydalanuvchilar limitini va prime time soatini belgilang.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            className="border-primary/30 hover:bg-primary/10 shadow-sm"
-            onClick={fetchSettings}
-            disabled={loading}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Yangilash
-          </Button>
-        </div>
-      </div>
-
       <Card className="border-border bg-card shadow-md">
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
               <Clock className="h-5 w-5" />
             </div>
             <div>
-              <CardTitle className="text-lg font-bold">Kunlik Suhbat Cheklovlari (Free Daily Minutes)</CardTitle>
+              <CardTitle className="text-base font-bold">Kunlik limit va Prime Time</CardTitle>
               <CardDescription className="text-xs">
-                Bepul foydalanuvchilar har kuni necha daqiqa gaplasha olishini belgilang
+                Bepul suhbat daqiqalari va asosiy faol soat
               </CardDescription>
             </div>
           </div>
+          <Button variant="outline" size="sm" onClick={fetchSettings} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Yangilash
+          </Button>
         </CardHeader>
 
         <CardContent className="space-y-4">

@@ -2,7 +2,6 @@ import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import {
   Users,
-  MessageSquare,
   BarChart3,
   LogOut,
   Rocket,
@@ -11,9 +10,6 @@ import {
   Send,
   Star,
   AlertTriangle,
-  ChevronDown,
-  ShieldCheck,
-  Megaphone,
   Sliders,
 } from 'lucide-react';
 import { getAdminStats, adminLogin, registerUnauthorizedHandler } from './api/adminApi';
@@ -22,33 +18,27 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
 const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
 const AdminUsers = React.lazy(() => import('./pages/AdminUsers'));
-const AdminSessions = React.lazy(() => import('./pages/AdminSessions'));
 const AdminBroadcast = React.lazy(() => import('./pages/AdminBroadcast'));
 const AdminReviews = React.lazy(() => import('./pages/AdminReviews'));
 const AdminReports = React.lazy(() => import('./pages/AdminReports'));
-const AdminListings = React.lazy(() => import('./pages/AdminListings'));
 const AdminSettings = React.lazy(() => import('./pages/AdminSettings'));
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/', icon: BarChart3 },
-  { key: 'settings', label: 'Sozlamalar (Limitlar)', path: '/settings', icon: Sliders },
-  { key: 'listings', label: 'E\'lonlar Moderatsiyasi', path: '/listings', icon: Megaphone },
   { key: 'users', label: 'Foydalanuvchilar', path: '/users', icon: Users },
-  { key: 'sessions', label: 'Suhbatlar Logi', path: '/sessions', icon: MessageSquare },
-  { key: 'broadcast', label: 'Broadcast E\'lon', path: '/broadcast', icon: Send },
-  { key: 'reviews', label: 'Sharhlar', path: '/reviews', icon: Star },
   { key: 'reports', label: 'Shikoyatlar', path: '/reports', icon: AlertTriangle },
+  { key: 'reviews', label: 'Sharhlar', path: '/reviews', icon: Star },
+  { key: 'broadcast', label: 'Broadcast', path: '/broadcast', icon: Send },
+  { key: 'settings', label: 'Sozlamalar', path: '/settings', icon: Sliders },
 ];
 
 function getTabKeyFromPath(pathname: string): string {
   if (pathname === '/' || pathname === '') return 'dashboard';
-  if (pathname.startsWith('/settings')) return 'settings';
-  if (pathname.startsWith('/listings')) return 'listings';
   if (pathname.startsWith('/users')) return 'users';
-  if (pathname.startsWith('/sessions')) return 'sessions';
-  if (pathname.startsWith('/broadcast')) return 'broadcast';
-  if (pathname.startsWith('/reviews')) return 'reviews';
   if (pathname.startsWith('/reports')) return 'reports';
+  if (pathname.startsWith('/reviews')) return 'reviews';
+  if (pathname.startsWith('/broadcast')) return 'broadcast';
+  if (pathname.startsWith('/settings')) return 'settings';
   return 'dashboard';
 }
 
@@ -96,9 +86,7 @@ function AdminInner() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [verifying, setVerifying] = useState(() => Boolean(secret));
   const skipNextVerifyRef = useRef(false);
-  const [profileDropdown, setProfileDropdown] = useState(false);
   const [openReportsCount, setOpenReportsCount] = useState<number>(0);
-  const [pendingListingsCount, setPendingListingsCount] = useState<number>(0);
 
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
@@ -123,13 +111,10 @@ function AdminInner() {
     return () => window.removeEventListener('admin:refresh-counts', handleRefreshCounts);
   }, [secret]);
 
-  /** Sidebar badges — the two queues a moderator is expected to drain. */
+  /** Sidebar badge — open reports waiting for moderation. */
   function applyStatCounts(res: any) {
     if (res?.stats?.openReports !== undefined) {
       setOpenReportsCount(res.stats.openReports);
-    }
-    if (res?.stats?.pendingListings !== undefined) {
-      setPendingListingsCount(res.stats.pendingListings);
     }
   }
 
@@ -188,7 +173,6 @@ function AdminInner() {
     clearStoredToken();
     setSecret('');
     setIsLoggedIn(false);
-    setProfileDropdown(false);
     setLoginError(typeof reason === 'string' ? reason : '');
   }
 
@@ -270,18 +254,10 @@ function AdminInner() {
 
         {/* Sidebar Navigation */}
         <nav className="flex-1 space-y-1.5 p-3.5 overflow-y-auto">
-          <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            Boshqaruv Menyusi
-          </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.key;
-            const badgeCount =
-              item.key === 'reports'
-                ? openReportsCount
-                : item.key === 'listings'
-                  ? pendingListingsCount
-                  : 0;
+            const badgeCount = item.key === 'reports' ? openReportsCount : 0;
             return (
               <button
                 key={item.key}
@@ -328,8 +304,8 @@ function AdminInner() {
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
-          <div className="flex items-center gap-4">
+        <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Menyuni ochish"
@@ -338,56 +314,9 @@ function AdminInner() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-foreground">
-                {activeNavItem?.label || 'Dashboard'}
-              </h1>
-            </div>
-          </div>
-
-          {/* System Status & User Dropdown */}
-          <div className="flex items-center gap-3">
-            {/* Status Pill */}
-            <div className="hidden md:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span>Tizim Faol</span>
-            </div>
-
-            {/* Profile Menu */}
-            <div className="relative">
-              <button
-                onClick={() => setProfileDropdown(!profileDropdown)}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-1.5 text-sm font-medium hover:border-primary/40 transition-all shadow-sm"
-              >
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20 text-primary border border-primary/30 font-bold text-xs">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <span className="hidden sm:inline-block font-semibold">Admin</span>
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-
-              {profileDropdown && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setProfileDropdown(false)} />
-                  <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border bg-card p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95">
-                    <div className="px-3 py-2 border-b border-border mb-1">
-                      <p className="text-xs font-bold text-foreground">Administrator</p>
-                      <p className="text-[11px] text-muted-foreground">Tiloch Dashboard</p>
-                    </div>
-                    <button
-                      onClick={() => handleLogout()}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 transition-colors"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      <span>Chiqish</span>
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+              {activeNavItem?.label || 'Dashboard'}
+            </h1>
           </div>
         </header>
 
@@ -403,13 +332,11 @@ function AdminInner() {
             >
               <Routes>
                 <Route index element={<AdminDashboard secret={secret} />} />
-                <Route path="settings" element={<AdminSettings secret={secret} />} />
-                <Route path="listings" element={<AdminListings secret={secret} />} />
                 <Route path="users" element={<AdminUsers secret={secret} />} />
-                <Route path="sessions" element={<AdminSessions secret={secret} />} />
-                <Route path="broadcast" element={<AdminBroadcast secret={secret} />} />
-                <Route path="reviews" element={<AdminReviews secret={secret} />} />
                 <Route path="reports" element={<AdminReports secret={secret} />} />
+                <Route path="reviews" element={<AdminReviews secret={secret} />} />
+                <Route path="broadcast" element={<AdminBroadcast secret={secret} />} />
+                <Route path="settings" element={<AdminSettings secret={secret} />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
