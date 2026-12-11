@@ -77,6 +77,30 @@ export interface SourceFunnelRow {
 export const getAdminSourceStats = (token: string, days = 30): Promise<{ days: number; sources: SourceFunnelRow[] }> =>
   api.get('/admin/stats/sources', { headers: headers(token), params: { days } }).then((r) => r.data);
 
+export interface GrowthRatio {
+  eligible: number;
+  retained: number;
+  pct: number | null;
+}
+
+export interface AdminGrowthStats {
+  retention: {
+    cohortSize: number;
+    everTalked: number;
+    d1: GrowthRatio;
+    d7: GrowthRatio;
+    d30: GrowthRatio;
+    activation: { eligible: number; activated: number; pct: number | null };
+  };
+  durations: { under_1?: number; m1_3?: number; m3_10?: number; over_10?: number; total?: number; median_sec?: number };
+  speakingHour: Array<{ day: string; searching: number; matched: number; matchRate: number | null }>;
+  active: { wau?: number; new_7d?: number };
+}
+
+/** Retention, aktivatsiya, suhbat davomiyligi va Speaking Hour (backend GET /admin/stats/growth). */
+export const getAdminGrowth = (token: string): Promise<AdminGrowthStats> =>
+  api.get('/admin/stats/growth', { headers: headers(token) }).then((r) => r.data);
+
 export const getAdminSettings = (token: string) =>
   api.get('/admin/settings', { headers: headers(token) }).then((r) => r.data);
 

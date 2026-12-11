@@ -11,6 +11,7 @@ import {
   Star,
   AlertTriangle,
   Sliders,
+  TrendingUp,
 } from 'lucide-react';
 import { getAdminStats, adminLogin, registerUnauthorizedHandler } from './api/adminApi';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -22,9 +23,11 @@ const AdminBroadcast = React.lazy(() => import('./pages/AdminBroadcast'));
 const AdminReviews = React.lazy(() => import('./pages/AdminReviews'));
 const AdminReports = React.lazy(() => import('./pages/AdminReports'));
 const AdminSettings = React.lazy(() => import('./pages/AdminSettings'));
+const AdminGrowth = React.lazy(() => import('./pages/AdminGrowth'));
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/', icon: BarChart3 },
+  { key: 'growth', label: "O'sish", path: '/growth', icon: TrendingUp },
   { key: 'users', label: 'Foydalanuvchilar', path: '/users', icon: Users },
   { key: 'reports', label: 'Shikoyatlar', path: '/reports', icon: AlertTriangle },
   { key: 'reviews', label: 'Sharhlar', path: '/reviews', icon: Star },
@@ -34,6 +37,7 @@ const NAV_ITEMS = [
 
 function getTabKeyFromPath(pathname: string): string {
   if (pathname === '/' || pathname === '') return 'dashboard';
+  if (pathname.startsWith('/growth')) return 'growth';
   if (pathname.startsWith('/users')) return 'users';
   if (pathname.startsWith('/reports')) return 'reports';
   if (pathname.startsWith('/reviews')) return 'reviews';
@@ -332,6 +336,7 @@ function AdminInner() {
             >
               <Routes>
                 <Route index element={<AdminDashboard secret={secret} />} />
+                <Route path="growth" element={<AdminGrowth secret={secret} />} />
                 <Route path="users" element={<AdminUsers secret={secret} />} />
                 <Route path="reports" element={<AdminReports secret={secret} />} />
                 <Route path="reviews" element={<AdminReviews secret={secret} />} />
